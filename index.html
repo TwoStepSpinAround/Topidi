@@ -4,22 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Topidi</title>
-<style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;
-       font-family:system-ui,sans-serif;color:#fff;text-align:center;
-       background:linear-gradient(135deg,#2b1055,#7597de)}
-  h1{font-size:clamp(3rem,12vw,7rem);margin:0;letter-spacing:.05em;
-     text-shadow:0 6px 0 rgba(0,0,0,.25)}
-  p{font-size:1.3rem;opacity:.9}
-  .bros{font-size:3rem;animation:hop 1.2s ease-in-out infinite}
-  @keyframes hop{50%{transform:translateY(-12px)}}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main>
+<div id="demo-banner" hidden>Demo-tilstand: Firebase er ikke sat op endnu. Alt gemmes kun i denne browser. Åbn siden i to faner for at prøve at spille mod dig selv.</div>
+
+<main>
+  <!-- 1. Login -->
+  <section id="screen-login" class="screen">
     <div class="bros">🧍‍♂️🧍‍♂️</div>
     <h1>TOPIDI</h1>
-    <p>Et spil for to brødre. Snart klar til at blive spillet herfra.</p>
-  </main>
+    <p>Et spil for to brødre.</p>
+    <button id="btn-login" class="big">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Log ind med Google
+    </button>
+    <p id="login-error" class="error"></p>
+  </section>
+
+  <!-- 2. Lav bruger / vælg avatar -->
+  <section id="screen-profile" class="screen card" hidden>
+    <h2 id="profile-title">Lav din spiller</h2>
+    <div class="preview"><span id="preview-avatar" class="avatar big-avatar"></span><b id="preview-name"></b></div>
+    <label>Dit spillernavn
+      <input id="input-name" maxlength="16" placeholder="Fx Nicolai">
+    </label>
+    <p class="label">Vælg avatar</p>
+    <div id="avatar-grid" class="grid"></div>
+    <p class="label">Vælg farve</p>
+    <div id="color-grid" class="grid"></div>
+    <button id="btn-save-profile" class="big">Gem og fortsæt</button>
+    <p id="profile-error" class="error"></p>
+  </section>
+
+  <!-- 3. Lobby -->
+  <section id="screen-lobby" class="screen card" hidden>
+    <div class="me"><span id="lobby-avatar"></span><div>Hej <b id="lobby-name"></b>!</div></div>
+    <button id="btn-host" class="big">🏠 Host et rum</button>
+    <div class="join">
+      <input id="input-code" maxlength="4" placeholder="KODE" autocomplete="off">
+      <button id="btn-join">Deltag</button>
+    </div>
+    <p id="lobby-error" class="error"></p>
+    <h3>Åbne rum</h3>
+    <ul id="open-rooms"><li class="muted">Ingen åbne rum lige nu.</li></ul>
+    <div class="row small">
+      <button id="btn-edit-profile" class="link">Skift avatar</button>
+      <button id="btn-logout" class="link">Log ud</button>
+    </div>
+  </section>
+
+  <!-- 4. Rum / spil -->
+  <section id="screen-room" class="screen card wide" hidden>
+    <div class="room-head">
+      <div>Rum <b id="room-code" class="code"></b></div>
+      <button id="btn-copy-link" class="link">🔗 Kopiér invitation</button>
+    </div>
+    <div class="versus">
+      <div class="player" id="p0"></div>
+      <div class="vs">VS</div>
+      <div class="player" id="p1"></div>
+    </div>
+    <p id="room-status" class="status"></p>
+    <div id="board" class="board"></div>
+    <div class="row">
+      <button id="btn-rematch" class="big" hidden>Spil igen</button>
+      <button id="btn-leave" class="link">Forlad rum</button>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
