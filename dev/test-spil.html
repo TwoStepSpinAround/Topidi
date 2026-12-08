@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test: Hvem skrev det?</title><link rel="stylesheet" href="../css/style.css">
+<title>Test af spil</title><link rel="stylesheet" href="../css/style.css">
 <style>main{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;place-items:unset}.card{max-width:440px;flex:1;min-width:300px}</style>
 </head><body>
 <div id="demo-banner">Testside: tre spillere på samme skærm, uden server. Venstre er host.</div>
 <main id="m"></main>
 <script type="module">
-import game from "../js/games/hvem-skrev-det.js";
+const game = (await import("../js/games/" + (new URLSearchParams(location.search).get("g") || "hvem-skrev-det") + ".js")).default;
 const players = {
   a: { name: "Nicolai", avatar: "🦊", color: "#ff5d5d" },
   b: { name: "Bror", avatar: "🐻", color: "#3db8ff" },
