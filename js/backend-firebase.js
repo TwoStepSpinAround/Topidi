@@ -1,4 +1,4 @@
-// Rigtig online-backend: Firebase Auth (Google) + Firestore.
+// Rigtig online-backend: Firebase Auth (Google + gæst) og Firestore.
 const V = "13.4.0";
 const base = `https://www.gstatic.com/firebasejs/${V}`;
 
@@ -11,12 +11,13 @@ export async function createFirebaseBackend(config) {
   const auth = A.getAuth(app);
   const db = F.getFirestore(app);
   const roomRef = code => F.doc(db, "rooms", code);
+  const userRef = uid => F.doc(db, "users", uid);
 
   return {
     mode: "online",
     onUser(cb) {
       return A.onAuthStateChanged(auth, u => cb(u && {
-        uid: u.uid, displayName: u.displayName || "", photoURL: u.photoURL || "", guest: u.isAnonymous
+        uid: u.uid, displayName: u.displayName || "", guest: u.isAnonymous
       }));
     },
     async signIn() {
@@ -28,11 +29,11 @@ export async function createFirebaseBackend(config) {
     signOut: () => A.signOut(auth),
 
     async loadProfile(uid) {
-      const s = await F.getDoc(F.doc(db, "users", uid));
+      const s = await F.getDoc(userRef(uid));
       return s.exists() ? s.data() : null;
     },
-    saveProfile: (uid, profile) =>
-      F.setDoc(F.doc(db, "users", uid), { ...profile, updatedAt: Date.now() }, { merge: true }),
+    saveProfile: (uid, profile) => F.setDoc(userRef(uid), { ...profile, updatedAt: Date.now() }, { merge: true }),
+    addPoints: (uid, n) => F.setDoc(userRef(uid), { points: F.increment(n) }, { merge: true }),
 
     // Opretter rummet hvis koden er ledig. Returnerer false hvis den er taget.
     async createRoom(code, room) {
@@ -43,7 +44,13 @@ export async function createFirebaseBackend(config) {
         return true;
       });
     },
-    // fn(room) returnerer de felter der skal ændres (eller kaster en fejl).
+    async getRoom(code) {
+      const s = await F.getDoc(roomRef(code));
+      return s.exists() ? s.data() : null;
+    },
+    // Ændrer felter. Nøgler med punktum (fx "players.abc") ændrer kun det ene underfelt.
+    setFields: (code, fields) => F.updateDoc(roomRef(code), fields),
+    // fn(room) returnerer de felter der skal ændres (eller null).
     async transactRoom(code, fn) {
       return F.runTransaction(db, async tx => {
         const s = await tx.get(roomRef(code));
@@ -56,7 +63,7 @@ export async function createFirebaseBackend(config) {
       return F.onSnapshot(roomRef(code), s => cb(s.exists() ? s.data() : null));
     },
     watchOpenRooms(cb) {
-      const q = F.query(F.collection(db, "rooms"), F.where("status", "==", "waiting"), F.limit(20));
+      const q = F.query(F.collection(db, "rooms"), F.where("status", "in", ["lobby", "playing"]), F.limit(30));
       return F.onSnapshot(q, snap => cb(snap.docs.map(d => d.data())), () => cb([]));
     }
   };

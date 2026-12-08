@@ -41,7 +41,7 @@
 
   <!-- 3. Lobby -->
   <section id="screen-lobby" class="screen card" hidden>
-    <div class="me"><span id="lobby-avatar"></span><div>Hej <b id="lobby-name"></b>!</div></div>
+    <div class="me"><span id="lobby-avatar"></span><div>Hej <b id="lobby-name"></b>!<div id="lobby-points" class="small muted"></div></div></div>
     <button id="btn-host" class="big">🏠 Host et rum</button>
     <div class="join">
       <input id="input-code" maxlength="4" placeholder="KODE" autocomplete="off">
@@ -56,21 +56,15 @@
     </div>
   </section>
 
-  <!-- 4. Rum / spil -->
+  <!-- 4. Rum -->
   <section id="screen-room" class="screen card wide" hidden>
     <div class="room-head">
       <div>Rum <b id="room-code" class="code"></b></div>
       <button id="btn-copy-link" class="link">🔗 Kopiér invitation</button>
     </div>
-    <div class="versus">
-      <div class="player" id="p0"></div>
-      <div class="vs">VS</div>
-      <div class="player" id="p1"></div>
-    </div>
-    <p id="room-status" class="status"></p>
-    <div id="board" class="board"></div>
+    <ul id="room-players" class="players"></ul>
+    <div id="room-main"></div>
     <div class="row">
-      <button id="btn-rematch" class="big" hidden>Spil igen</button>
       <button id="btn-leave" class="link">Forlad rum</button>
     </div>
   </section>

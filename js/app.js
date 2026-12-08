@@ -1,6 +1,6 @@
 import { firebaseConfig } from "./config.js";
 import { createDemoBackend } from "./backend-demo.js";
-import { COLS, ROWS, emptyBoard, dropRow, checkResult } from "./game.js";
+import { GAMES } from "./games/index.js";
 
 const AVATARS = ["🦊","🐻","🐼","🦁","🐯","🐸","🐵","🦄","🐲","🦖","🐙","🦈","🐺","🐧","🦅","🤖","👽","👻","🥷","🧙‍♂️","🤠","😎","🧛‍♂️","💀"];
 const COLORS = ["#ff5d5d","#ffb83d","#ffe14d","#4cd97b","#3db8ff","#8a6bff","#ff6bd5","#f2f2f2"];
@@ -96,6 +96,7 @@ function openLobby() {
   leaveRoomView();
   $("lobby-avatar").innerHTML = avatarHTML(profile);
   $("lobby-name").textContent = profile.name + (user.guest ? " (gæst)" : "");
+  $("lobby-points").textContent = user.guest ? "Gæst: dine point gemmes ikke." : `⭐ ${profile.points || 0} point i alt`;
   $("lobby-error").textContent = "";
   show("lobby");
   unsubOpen?.();
@@ -104,7 +105,8 @@ function openLobby() {
                       .sort((a, b) => b.createdAt - a.createdAt);
     $("open-rooms").innerHTML = list.length ? list.map(r => {
       const host = r.players[r.hostUid];
-      return `<li>${avatarHTML(host, "sm")} <span>${esc(host?.name)}s rum</span>
+      const n = Object.values(r.players).filter(p => !p.left).length;
+      return `<li>${avatarHTML(host, "sm")} <span>${esc(host?.name)}s rum · ${n} ${n === 1 ? "spiller" : "spillere"}${r.status === "playing" ? " · i gang" : ""}</span>
         <button data-join="${esc(r.code)}">${r.hostUid === user.uid ? "Åbn" : "Deltag"}</button></li>`;
     }).join("") : `<li class="muted">Ingen åbne rum lige nu.</li>`;
   });
@@ -117,7 +119,7 @@ $("btn-join").onclick = () => {
 };
 $("input-code").onkeydown = e => { if (e.key === "Enter") $("btn-join").click(); };
 
-function me() { return { name: profile.name, avatar: profile.avatar, color: profile.color }; }
+function me() { return { name: profile.name, avatar: profile.avatar, color: profile.color, guest: !!user.guest, left: false }; }
 
 $("btn-host").onclick = async () => {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -125,9 +127,8 @@ $("btn-host").onclick = async () => {
     for (let i = 0; i < 10; i++) {
       const code = Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join("");
       const ok = await api.createRoom(code, {
-        code, hostUid: user.uid, createdAt: Date.now(), status: "waiting",
-        order: [user.uid], players: { [user.uid]: me() }, scores: { [user.uid]: 0 },
-        board: emptyBoard(), turn: 0, starter: 0, result: null, winCells: [], lastMove: -1, closedBy: null
+        code, hostUid: user.uid, createdAt: Date.now(), status: "lobby",
+        players: { [user.uid]: me() }, totals: {}, game: null
       });
       if (ok) return enterRoom(code);
     }
@@ -137,110 +138,148 @@ $("btn-host").onclick = async () => {
 
 async function joinRoom(code) {
   try {
-    await api.transactRoom(code, r => {
-      if (r.order.includes(user.uid)) return { players: { ...r.players, [user.uid]: me() } };
-      if (r.status !== "waiting" || r.order.length >= 2) throw new Error("Rummet er fuldt eller lukket.");
-      return {
-        order: [...r.order, user.uid], players: { ...r.players, [user.uid]: me() },
-        scores: { ...r.scores, [user.uid]: 0 }, status: "playing",
-        board: emptyBoard(), turn: r.starter, result: null, winCells: [], lastMove: -1
-      };
-    });
+    const r = await api.getRoom(code);
+    if (!r || r.status === "closed") throw new Error("Rummet findes ikke eller er lukket.");
+    await api.setFields(code, { ["players." + user.uid]: me() });
     enterRoom(code);
   } catch (e) {
     console.error(e);
     history.replaceState(null, "", location.pathname);
     openLobby();
-    $("lobby-error").textContent = e.message.includes("permission") ? "Rummet er fuldt eller lukket." : e.message;
+    $("lobby-error").textContent = e.message;
   }
 }
 
 // ---------- Rum ----------
+let active = null; // { gameId, instance }
 function enterRoom(code) {
   unsubOpen?.(); unsubOpen = null;
   roomCode = code;
   history.replaceState(null, "", "#rum=" + code);
   $("room-code").textContent = code;
+  $("room-main").innerHTML = "";
   show("room");
   unsubRoom?.();
   unsubRoom = api.watchRoom(code, r => { room = r; renderRoom(); });
 }
+function stopGame() { try { active?.instance?.destroy?.(); } catch (e) { console.error(e); } active = null; }
 function leaveRoomView() {
+  stopGame();
   unsubRoom?.(); unsubRoom = null; room = null; roomCode = null;
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
+const isHost = () => room?.hostUid === user.uid;
+function activePlayers() {
+  return Object.fromEntries(Object.entries(room?.players || {}).filter(([, p]) => !p.left));
+}
+// Gør felter relative til room.game ("x.y" -> "game.x.y").
+const inGame = fields => Object.fromEntries(Object.entries(fields).map(([k, v]) => ["game." + k, v]));
 
 function renderRoom() {
-  if (!room) { $("room-status").textContent = "Rummet findes ikke længere."; $("board").innerHTML = ""; return; }
-  const [a, b] = room.order;
-  const myIdx = room.order.indexOf(user.uid);
-  const pBox = (uid, i) => {
-    const p = room.players[uid];
-    const active = room.status === "playing" && room.turn === i;
-    $("p" + i).className = "player" + (active ? " active" : "");
-    $("p" + i).innerHTML = p
-      ? `${avatarHTML(p, "big-avatar")}<div class="pname">${esc(p.name)}${uid === user.uid ? " (dig)" : ""}</div><div class="score">${room.scores[uid] || 0}</div>`
-      : `<span class="avatar big-avatar empty">?</span><div class="pname muted">Venter…</div>`;
-  };
-  pBox(a, 0); pBox(b, 1);
-
-  let status = "";
-  if (room.status === "waiting") status = `Venter på en modspiller… Send koden <b>${esc(room.code)}</b> eller invitationen.`;
-  else if (room.status === "playing") status = room.turn === myIdx ? "Din tur! Vælg en kolonne." : `${esc(room.players[room.order[room.turn]]?.name)}s tur…`;
-  else if (room.status === "done") {
-    if (room.result === "draw") status = "Uafgjort!";
-    else { const w = room.order[room.result - 1]; status = w === user.uid ? "🎉 Du vandt!" : `${esc(room.players[w]?.name)} vandt!`; }
-  } else if (room.status === "closed") status = `Rummet er lukket${room.closedBy ? ` (${esc(room.closedBy)} gik)` : ""}.`;
-  $("room-status").innerHTML = status;
-  $("btn-rematch").hidden = !(room.status === "done" && myIdx >= 0);
-
-  // Brættet
-  const canMove = room.status === "playing" && room.turn === myIdx;
-  const board = room.board || emptyBoard();
-  const win = new Set(room.winCells || []);
-  let html = "";
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const i = r * COLS + c, v = board[i];
-    const p = v ? room.players[room.order[v - 1]] : null;
-    html += `<div class="cell${canMove ? " can" : ""}${win.has(i) ? " win" : ""}${room.lastMove === i ? " drop" : ""}" data-col="${c}">` +
-      (p ? avatarHTML(p, "piece") : "") + `</div>`;
+  if (!room || room.status === "closed") {
+    stopGame();
+    $("room-players").innerHTML = "";
+    $("room-main").innerHTML = `<p class="status">Rummet er lukket${room?.closedBy ? ` (${esc(room.closedBy)} gik)` : ""}.</p>
+      <button class="big" id="btn-back">Tilbage til lobbyen</button>`;
+    $("btn-back").onclick = openLobby;
+    return;
   }
-  $("board").innerHTML = html;
-  $("board").hidden = room.status === "waiting" || room.status === "closed";
+  const players = activePlayers();
+  if (!players[user.uid]) { openLobby(); $("lobby-error").textContent = "Du er ikke længere i rummet."; return; }
+  $("room-players").innerHTML = Object.entries(players)
+    .map(([uid, p]) => `<li>${avatarHTML(p)}<span>${esc(p.name)}${uid === user.uid ? " (dig)" : ""}</span>
+      <b>${room.totals?.[uid] || 0}</b>${uid === room.hostUid ? `<span class="host">👑 host</span>` : ""}</li>`).join("");
+
+  const g = room.game;
+  if (room.status === "playing" && g && g.phase !== "done") {
+    if (active?.gameId !== g.id) {
+      stopGame();
+      const def = GAMES.find(x => x.id === g.type);
+      if (!def) { $("room-main").innerHTML = `<p class="error">Ukendt spil: ${esc(g.type)}</p>`; return; }
+      $("room-main").innerHTML = "";
+      const box = document.createElement("div");
+      $("room-main").append(box);
+      const gameId = g.id;
+      const ctx = {
+        code: roomCode, me: user.uid, isHost: isHost(),
+        players: activePlayers,
+        update: fields => api.setFields(roomCode, inGame(fields)).catch(console.error),
+        transact: fn => api.transactRoom(roomCode, r => {
+          if (r.game?.id !== gameId) return null;
+          const patch = fn(structuredClone(r.game));
+          return patch ? inGame(patch) : null;
+        }).catch(console.error),
+        finish: scores => finishGame(gameId, scores)
+      };
+      active = { gameId, instance: null };
+      active.instance = def.setup(box, ctx);
+    }
+    try { active.instance?.render?.(room); } catch (e) { console.error(e); }
+    return;
+  }
+
+  // Ikke noget spil i gang: vis evt. resultat + spilvalg.
+  stopGame();
+  let html = "";
+  if (g?.phase === "done") {
+    countMyPoints(g);
+    const def = GAMES.find(x => x.id === g.type);
+    const rows = Object.entries(g.scores || {}).filter(([uid]) => room.players[uid])
+      .sort((a, b) => b[1] - a[1]);
+    html += `<h3>${esc(def?.icon || "")} ${esc(def?.name || "Spillet")} er slut!</h3><ol class="ranking">` +
+      rows.map(([uid, n], i) => `<li>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${avatarHTML(room.players[uid], "sm")}
+        <span class="n">${esc(room.players[uid].name)}</span><b>${n} point</b></li>`).join("") + `</ol>`;
+  }
+  if (isHost()) {
+    html += `<h3>${g ? "Vælg næste spil" : "Vælg et spil"}</h3><div class="games">` +
+      GAMES.map(x => `<button class="game-card" data-game="${esc(x.id)}"><span class="gi">${esc(x.icon)}</span>
+        <span><b>${esc(x.name)}</b><small>${esc(x.description || "")}</small></span></button>`).join("") + `</div>`;
+  } else {
+    html += `<p class="status">Venter på at ${esc(room.players[room.hostUid]?.name || "hosten")} vælger et spil…</p>`;
+  }
+  if (Object.keys(players).length < 2) html += `<p class="muted small">Del koden <b>${esc(room.code)}</b> eller invitationen, så andre kan komme med.</p>`;
+  $("room-main").innerHTML = html;
 }
 
-$("board").onclick = async e => {
-  const cell = e.target.closest("[data-col]");
-  if (!cell || !room) return;
-  const col = +cell.dataset.col;
-  try {
-    await api.transactRoom(roomCode, r => {
-      const idx = r.order.indexOf(user.uid);
-      if (r.status !== "playing" || r.turn !== idx) return null;
-      const row = dropRow(r.board, col);
-      if (row < 0) return null;
-      const board = [...r.board];
-      const at = row * COLS + col;
-      board[at] = idx + 1;
-      const res = checkResult(board);
-      if (!res) return { board, turn: 1 - idx, lastMove: at };
-      const scores = { ...r.scores };
-      if (res.winner !== "draw") scores[r.order[res.winner - 1]] = (scores[r.order[res.winner - 1]] || 0) + 1;
-      return { board, lastMove: at, status: "done", result: res.winner, winCells: res.cells, scores };
-    });
-  } catch (err) { console.error(err); }
-};
+$("room-main").addEventListener("click", e => {
+  const b = e.target.closest("[data-game]");
+  if (!b || !isHost()) return;
+  const def = GAMES.find(x => x.id === b.dataset.game);
+  if (Object.keys(activePlayers()).length < (def.minPlayers || 1)) {
+    b.querySelector("small").textContent = `Kræver mindst ${def.minPlayers} spillere.`; return;
+  }
+  api.setFields(roomCode, {
+    status: "playing",
+    game: { type: def.id, id: Math.random().toString(36).slice(2, 10), startedAt: Date.now() }
+  }).catch(console.error);
+});
 
-$("btn-rematch").onclick = () => api.transactRoom(roomCode, r => {
-  if (r.status !== "done") return null;
-  const starter = 1 - r.starter;
-  return { status: "playing", board: emptyBoard(), starter, turn: starter, result: null, winCells: [], lastMove: -1 };
-}).catch(console.error);
+async function finishGame(gameId, scores) {
+  if (!isHost()) return;
+  await api.transactRoom(roomCode, r => {
+    if (r.game?.id !== gameId || r.game.phase === "done") return null;
+    const clean = {};
+    for (const [uid, n] of Object.entries(scores || {})) clean[uid] = Math.max(0, Math.round(+n || 0));
+    const patch = { status: "lobby", "game.phase": "done", "game.scores": clean };
+    for (const [uid, n] of Object.entries(clean)) patch["totals." + uid] = (r.totals?.[uid] || 0) + n;
+    return patch;
+  }).catch(console.error);
+}
+
+// Gemmer mine point fra et færdigt spil på min bruger (kun én gang, og ikke for gæster).
+async function countMyPoints(g) {
+  const key = `topidi-counted-${user.uid}-${roomCode}-${g.id}`;
+  const n = g.scores?.[user.uid] || 0;
+  if (user.guest || !n || localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  try { await api.addPoints(user.uid, n); profile.points = (profile.points || 0) + n; }
+  catch (e) { console.error(e); localStorage.removeItem(key); }
+}
 
 $("btn-leave").onclick = async () => {
-  const code = roomCode;
-  if (room && room.status !== "closed" && room.order.includes(user.uid)) {
-    await api.transactRoom(code, () => ({ status: "closed", closedBy: profile.name })).catch(console.error);
+  if (room && room.status !== "closed") {
+    const fields = isHost() ? { status: "closed", closedBy: profile.name } : { ["players." + user.uid + ".left"]: true };
+    await api.setFields(roomCode, fields).catch(console.error);
   }
   openLobby();
 };

@@ -55,3 +55,24 @@ label{display:block;text-align:left;margin:10px 0}
 @keyframes drop{from{transform:translateY(-300%)}}
 @keyframes pulse{50%{transform:scale(1.15)}}
 button.ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.6)}
+.players{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.players li{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;font-size:.85rem}
+.players li b{font-size:1rem}
+.players .host{font-size:.7rem;opacity:.7}
+#room-main{min-height:120px;margin:10px 0}
+.games{display:grid;gap:10px}
+.game-card{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;background:rgba(255,255,255,.12);color:#fff;border:2px solid transparent}
+.game-card:hover{border-color:#fff}
+.game-card .gi{font-size:2.2rem}
+.game-card small{display:block;opacity:.8;font-weight:400}
+.ranking{list-style:none;padding:0;margin:10px 0 18px}
+.ranking li{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.1);border-radius:12px;margin-bottom:6px}
+.ranking li span.n{flex:1;text-align:left}
+.ranking li:first-child{background:rgba(255,225,77,.3)}
+.kk{display:flex;flex-direction:column;align-items:center;gap:10px}
+.kk-info{font-size:1.2rem;margin:0}
+.kk-btn{font-size:2rem;padding:30px 50px;border-radius:50%;aspect-ratio:1;background:#ff5d5d;color:#fff;box-shadow:0 8px 0 #a32b2b}
+.kk-btn:active{transform:translateY(4px);box-shadow:0 4px 0 #a32b2b}
+.kk-btn:disabled{opacity:.4}
+.kk-count{font-size:2rem;font-weight:900}
+.kk-list{text-align:left}
