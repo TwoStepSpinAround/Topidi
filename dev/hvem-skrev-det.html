@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test: Hvem skrev det?</title><link rel="stylesheet" href="../css/style.css">
+<style>main{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;place-items:unset}.card{max-width:440px;flex:1;min-width:300px}</style>
+</head><body>
+<div id="demo-banner">Testside: tre spillere på samme skærm, uden server. Venstre er host.</div>
+<main id="m"></main>
+<script type="module">
+import game from "../js/games/hvem-skrev-det.js";
+const players = {
+  a: { name: "Nicolai", avatar: "🦊", color: "#ff5d5d" },
+  b: { name: "Bror", avatar: "🐻", color: "#3db8ff" },
+  c: { name: "Ven", avatar: "🐸", color: "#4cd97b" }
+};
+const room = { code: "TEST", game: { type: "hvem-skrev-det", id: "run1", startedAt: Date.now() } };
+const views = [];
+const emit = () => setTimeout(() => views.forEach(v => v.render(structuredClone(room))), 30);
+function apply(patch) {
+  for (const [k, v] of Object.entries(patch)) {
+    const parts = k.split("."); let o = room.game;
+    for (const p of parts.slice(0, -1)) o = o[p] ??= {};
+    o[parts.at(-1)] = v;
+  }
+}
+for (const uid of Object.keys(players)) {
+  const box = document.createElement("section"); box.className = "card"; document.getElementById("m").appendChild(box);
+  const ctx = {
+    code: "TEST", me: uid, isHost: uid === "a", players: () => players,
+    async update(f) { apply(f); emit(); },
+    async transact(fn) { const p = fn(structuredClone(room.game)); if (p) { apply(p); emit(); } },
+    finish(points) { room.game.phase = "done"; room.game.scores = points; console.log("FINISH", JSON.stringify(points)); emit(); }
+  };
+  views.push(game.setup(box, ctx));
+}
+window.__room = room;
+emit();
+</script></body></html>
