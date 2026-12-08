@@ -54,3 +54,4 @@ label{display:block;text-align:left;margin:10px 0}
 .cell.win .piece{animation:pulse .8s ease-in-out infinite}
 @keyframes drop{from{transform:translateY(-300%)}}
 @keyframes pulse{50%{transform:scale(1.15)}}
+button.ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.6)}

@@ -16,7 +16,7 @@ export async function createFirebaseBackend(config) {
     mode: "online",
     onUser(cb) {
       return A.onAuthStateChanged(auth, u => cb(u && {
-        uid: u.uid, displayName: u.displayName || "", photoURL: u.photoURL || ""
+        uid: u.uid, displayName: u.displayName || "", photoURL: u.photoURL || "", guest: u.isAnonymous
       }));
     },
     async signIn() {
@@ -24,6 +24,7 @@ export async function createFirebaseBackend(config) {
       provider.setCustomParameters({ prompt: "select_account" });
       await A.signInWithPopup(auth, provider);
     },
+    signInGuest: () => A.signInAnonymously(auth),
     signOut: () => A.signOut(auth),
 
     async loadProfile(uid) {

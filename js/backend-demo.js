@@ -12,9 +12,10 @@ export function createDemoBackend() {
   return {
     mode: "demo",
     onUser(cb) { userCb = cb; setTimeout(() => cb(current()), 0); return () => {}; },
-    async signIn() {
+    async signInGuest() { return this.signIn(true); },
+    async signIn(guest = false) {
       const n = Math.random().toString(36).slice(2, 7);
-      const u = { uid: "demo-" + n, displayName: "Testspiller " + n.toUpperCase(), photoURL: "" };
+      const u = { uid: "demo-" + n, displayName: "Testspiller " + n.toUpperCase(), photoURL: "", guest };
       sessionStorage.setItem(ME, JSON.stringify(u));
       userCb(u);
     },

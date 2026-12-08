@@ -52,6 +52,11 @@ $("btn-login").onclick = async () => {
   try { await api.signIn(); }
   catch (e) { console.error(e); $("login-error").textContent = "Login mislykkedes: " + (e.code || e.message); }
 };
+$("btn-guest").onclick = async () => {
+  $("login-error").textContent = "";
+  try { await api.signInGuest(); }
+  catch (e) { console.error(e); $("login-error").textContent = "Gæste-login mislykkedes: " + (e.code || e.message); }
+};
 $("btn-logout").onclick = () => api.signOut();
 
 // ---------- Profil / avatar ----------
@@ -90,7 +95,7 @@ $("btn-edit-profile").onclick = () => openProfile(false);
 function openLobby() {
   leaveRoomView();
   $("lobby-avatar").innerHTML = avatarHTML(profile);
-  $("lobby-name").textContent = profile.name;
+  $("lobby-name").textContent = profile.name + (user.guest ? " (gæst)" : "");
   $("lobby-error").textContent = "";
   show("lobby");
   unsubOpen?.();
