@@ -3,17 +3,14 @@ export const EMNER = ["Mor og fars hus", "Jul hos mor og far", "Vores barndomsv�
 
 export const ORD = [
   // Star Wars
-  "Darth Vader", "Yoda", "lyssværd", "Chewbacca", "R2-D2", "C-3PO", "Dødsstjernen", "stormtrooper", "Han Solo",
-  "Prinsesse Leia", "Luke Skywalker", "Millennium Falcon", "X-wing", "jedi", "Baby Yoda", "Jabba the Hutt",
-  "ewok", "Boba Fett", "Obi-Wan Kenobi", "Kylo Ren", "Jeg er din far", "Tatooine",
+  "Yoda", "lyssværd", "Vader", "Chewbacca", "R2-D2", "Dødsstjernen", "stormtrooper", "jedi", "Leia",
+  "Luke", "ewok", "Jabba", "rumskib", "robot", "Han Solo",
   // Ringenes Herre
-  "Gollum", "Ringen", "Gandalf", "Frodo", "hobbit", "Mordor", "Saurons øje", "Legolas", "Gimli", "Aragorn",
-  "ork", "Saruman", "Balrog", "ent", "Dommedagsbjerget", "Du skal ikke passere", "elver", "troldmand",
-  "anden morgenmad", "Sam", "Herredet",
+  "Gollum", "ringen", "Gandalf", "Frodo", "hobbit", "Mordor", "Sauron", "Legolas", "ork", "elver",
+  "troldmand", "vulkan", "trold", "dværg",
   // Druk og alkohol
-  "øl", "ølbong", "shots", "beer pong", "tømmermænd", "vinflaske", "champagne", "Jägerbomb", "bartender",
-  "bodega", "fadøl", "drink med paraply", "mojito", "vodka", "skål", "kapsel", "efterfest", "karaoke",
-  "kebab efter byen", "taxa hjem", "Mads Mikkelsen danser", "drukspil", "promille", "flaskeåbner",
+  "øl", "ølbong", "shots", "tømmermænd", "vin", "champagne", "bartender", "bodega", "fadøl", "drink",
+  "vodka", "skål", "kapsel", "efterfest", "karaoke", "kebab", "taxa", "promille", "beer pong",
   // Nemme
   "hus", "kat", "hund", "sol", "bil", "cykel", "æble", "banan", "pizza", "fisk", "træ", "blomst", "stol",
   "telefon", "ballon", "kage", "sko", "båd", "fly", "regnbue", "snemand", "ur", "briller", "nøgle", "guitar",
