@@ -1,4 +1,4 @@
-// "10 sekunder": alle beskriver det samme på 10 sekunder. Bagefter gætter I, hvem der skrev hvad.
+// "Minder": alle beskriver det samme på 10 sekunder. Bagefter gætter I, hvem der skrev hvad.
 import { makeGame, ph, shuffle, esc, clip, pool, addSc, chip } from "./faset.js";
 import { EMNER } from "./indhold.js";
 
@@ -7,7 +7,7 @@ const write = (g, extra) => ph(g, "write", SEK, { endsAt: Date.now() + SEK * 100
 
 export default makeGame({
   id: "ti-sekunder",
-  name: "10 sekunder",
+  name: "Minder",
   icon: "🏠",
   description: "Beskriv fx \"Mor og fars hus\" på 10 sekunder. Gæt så, hvem der skrev hvad.",
   minPlayers: 2,

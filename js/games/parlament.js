@@ -1,4 +1,4 @@
-// "Toches Parlament": hvem er mest tilbøjelig til… og hvad vil I hellere? Brødrene stemmer.
+// "Who's most likely to…": hvem er mest tilbøjelig til… og hvad vil I hellere? Brødrene stemmer.
 import { makeGame, ph, shuffle, esc, clip, pool, addSc, chip } from "./faset.js";
 import { TILBØJELIG, HELLERE } from "./indhold.js";
 
@@ -6,9 +6,9 @@ const next = (g, r) => ph(g, "vote", 25, { round: r, card: g.cards[(r - 1) % g.c
 
 export default makeGame({
   id: "parlament",
-  name: "Toches Parlament",
+  name: "Who's most likely to…",
   icon: "🏛️",
-  description: "Hvem er mest tilbøjelig til… og hvad vil I hellere? Brødrene stemmer, Parlamentet bestemmer.",
+  description: "Hvem er mest tilbøjelig til… og hvad vil I hellere? Brødrene stemmer, flertallet bestemmer.",
   minPlayers: 2,
 
   start(g, c) {
@@ -36,7 +36,7 @@ export default makeGame({
 
   view(g, c) {
     const k = g.card;
-    const head = k.ty === "mlt" ? `<p class="kick">Parlamentet spørger</p><h2>Hvem er mest tilbøjelig til at ${esc(k.t)}?</h2>`
+    const head = k.ty === "mlt" ? `<p class="kick">Brødrene stemmer</p><h2>Hvem er mest tilbøjelig til at ${esc(k.t)}?</h2>`
       : `<p class="kick">Vil du hellere…</p><h2>${esc(k.a)} <span class="muted">eller</span> ${esc(k.b)}</h2>`;
     const card = `<div class="qcard">${head}</div>`;
     if (g.phase === "vote") {
@@ -49,7 +49,7 @@ export default makeGame({
     const lab = x => k.ty === "wyr" ? esc(k[x]) : chip(c.p(x));
     const verdict = !top.length ? "Ingen stemmer. Demokratiet er dødt."
       : k.ty === "wyr" ? (top.length > 1 ? "Helt delt." : `Brødrene valgte: ${esc(k[top[0]])}`)
-      : `Parlamentet har talt: ${top.map(u => esc(c.name(u))).join(" og ")}.`;
+      : `Brødrene har talt: ${top.map(u => esc(c.name(u))).join(" og ")}.`;
     return card + `<h2 class="big">${verdict}</h2><div class="bars">${keys.map(x => {
       const who = Object.entries(v).filter(([, y]) => y === x).map(([u]) => u);
       return `<div class="bar"><div class="lb">${lab(x)}<span class="muted small">${who.map(u => esc(c.name(u))).join(", ") || "ingen stemmer"}</span></div><div class="tr"><i style="width:${who.length / n * 100}%"></i></div></div>`;

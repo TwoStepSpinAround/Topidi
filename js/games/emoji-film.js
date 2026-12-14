@@ -1,4 +1,4 @@
-// "Emoji-biffen": én vælger en film blandt tre og beskriver den med højst 3 emojis.
+// "Filmaften": én vælger en film blandt tre og beskriver den med højst 3 emojis.
 // De andre skal skrive hele filmens titel. Som tegn og gæt, bare med emojis.
 import { makeGame, ph, shuffle, esc, clip, addSc, chip, norm, isNum, pool } from "./faset.js";
 import { FILM } from "./indhold.js";
@@ -46,7 +46,7 @@ function round(g, r) {
 
 export default makeGame({
   id: "emoji-film",
-  name: "Emoji-biffen",
+  name: "Filmaften",
   icon: "🎬",
   description: "Én vælger en film og beskriver den med 3 emojis. De andre skal skrive filmens titel.",
   minPlayers: 2,

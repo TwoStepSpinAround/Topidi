@@ -1,4 +1,4 @@
-// Spil 1: "Hvem skrev det?"
+// Spil 1: "Skrevet i sten"
 // Spillet viser en besked fra gruppechatten, og alle gætter hvem der skrev den.
 // Point: rigtigt svar giver 100 (let), 150 (mellem) eller 200 (svær) + op til 50 for at være hurtig.
 //
@@ -79,7 +79,7 @@ const CSS = `
 
 export default {
   id: "hvem-skrev-det",
-  name: "Hvem skrev det?",
+  name: "Skrevet i sten",
   icon: "💬",
   description: "Gæt hvem i gruppechatten der skrev beskeden.",
   minPlayers: 1,
@@ -163,7 +163,7 @@ export default {
       if (!game) { root.innerHTML = ""; return; }
       if (game.roundId && game.roundId !== seenRound) { seenRound = game.roundId; roundStartLocal = Date.now(); }
       const ph = game.phase || "setup";
-      if (ph === "setup") root.innerHTML = ctx.isHost ? setupHTML() : `<h2>💬 Hvem skrev det?</h2><p class="sub">Venter på at hosten vælger indstillinger…</p>`;
+      if (ph === "setup") root.innerHTML = ctx.isHost ? setupHTML() : `<h2>💬 Skrevet i sten</h2><p class="sub">Venter på at hosten vælger indstillinger…</p>`;
       else if (ph === "question" || ph === "reveal") root.innerHTML = roundHTML(ph === "reveal");
       else if (ph === "final") root.innerHTML = finalHTML();
       tickBar();
@@ -171,7 +171,7 @@ export default {
 
     function setupHTML() {
       const opt = (key, val, label) => `<button data-set="${key}" data-val="${val}" class="${String(draft[key]) === String(val) ? "on" : ""}">${label}</button>`;
-      return `<h2>💬 Hvem skrev det?</h2>
+      return `<h2>💬 Skrevet i sten</h2>
         <p class="sub">Beskeder fra gruppechatten. Gæt hvem der skrev dem: ${DATA.people.map(esc).join(", ")}.</p>
         <p class="label">Antal beskeder</p>
         <div class="opts">${opt("rounds", 5, "5")}${opt("rounds", 10, "10")}${opt("rounds", 20, "20")}${opt("rounds", 30, "30")}</div>

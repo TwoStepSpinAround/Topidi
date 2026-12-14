@@ -1,4 +1,4 @@
-// "Den varme stol": én bror svarer ærligt, de andre gætter hans svar. Han bestemmer, hvilke gæt der er tæt nok på.
+// "Tankelæser": én bror svarer ærligt, de andre gætter hans svar. Han bestemmer, hvilke gæt der er tæt nok på.
 import { makeGame, ph, shuffle, esc, clip, addSc, chip } from "./faset.js";
 import { SPØRGSMÅL } from "./indhold.js";
 
@@ -15,7 +15,7 @@ function round(g, c, r) {
 
 export default makeGame({
   id: "varm-stol",
-  name: "Den varme stol",
+  name: "Tankelæser",
   icon: "🔥",
   description: "Én bror svarer ærligt. De andre gætter, hvad han svarede.",
   minPlayers: 2,
@@ -50,7 +50,7 @@ export default makeGame({
 
   view(g, c) {
     const iHs = g.hs === c.me, hn = esc(c.name(g.hs));
-    const card = `<div class="qcard"><p class="kick">${iHs ? "Du sidder i den varme stol" : `${hn} sidder i den varme stol`}</p><h2>${esc(g.q)}</h2></div>`;
+    const card = `<div class="qcard"><p class="kick">${iHs ? "Du sidder i stolen" : `${hn} sidder i stolen`}</p><h2>${esc(g.q)}</h2></div>`;
     if (g.phase === "answer") {
       if (c.done(c.me)) return card + `<h2 class="big">Låst. Venter på de andre…</h2>`;
       return card + `<form class="fg-write"><label class="kick">${iHs ? "Svar ærligt. Ingen ser det før afsløringen." : `Hvad svarer ${hn}?`}</label>

@@ -1,4 +1,4 @@
-// "Dinkus Studie": én tegner, de andre gætter.
+// "Scribble": én tegner, de andre gætter.
 // Stregerne gemmes i game.strokes, så de virker både med Firebase og i demo-tilstand.
 import { makeGame, ph, shuffle, esc, clip, norm, addSc, pool, chip } from "./faset.js";
 import { ORD } from "./indhold.js";
@@ -26,7 +26,7 @@ let canvasCleanup = null;
 
 export default makeGame({
   id: "tegn",
-  name: "Dinkus Studie",
+  name: "Scribble",
   icon: "🎨",
   description: "Én tegner, de andre gætter. Med jeres egne ord og inside jokes.",
   minPlayers: 2,

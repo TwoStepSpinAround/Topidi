@@ -10,7 +10,7 @@ export const TILBØJELIG = ["blive statsminister", "danse på et bord først i a
 export const HELLERE = [["Kun danse til ABBA resten af livet", "Aldrig danse igen"], ["Vinde Champions League", "Vinde en Oscar"], ["Være statsminister i et år", "Være rockstjerne i et år"], ["Feste på Ibiza hver sommer", "Stå på ski i Alperne hver vinter"], ["Spise mors mad for evigt", "Spise på en hvilken som helst restaurant for evigt"], ["Altid være DJ", "Altid være den der kører"], ["Kunne læse dine brødres tanker", "Have dine brødre kunne læse dine"], ["Opgive musik", "Opgive sport"], ["Genopleve din bedste bytur", "Se én dag ti år frem"], ["Have fars dansemoves", "Have mors sangstemme"]];
 
 
-// Bror-skalaen: to yderpunkter.
+// Bølgelængde: to yderpunkter.
 export const SKALAER = [
   ["Kedelig søndag", "Vildeste fest"], ["Kold", "Varm"], ["Overvurderet", "Undervurderet"],
   ["Pinligt", "Sejt"], ["Nemt", "Umuligt"], ["Ufarligt", "Livsfarligt"], ["Grimt", "Smukt"],
@@ -22,7 +22,7 @@ export const SKALAER = [
   ["Ondt", "Godt"], ["Dum idé", "Genial idé"], ["Lugter dårligt", "Lugter godt"], ["Svært at tegne", "Nemt at tegne"]
 ];
 
-// Muldvarpen: alle får det første spørgsmål, muldvarpen får det andet. Svarene er tal i samme område.
+// Imposter: alle får det første spørgsmål, imposteren får det andet. Svarene er tal i samme område.
 export const MULDVARP = [
   ["Hvor mange øl drikker du til en god fest?", "Hvor mange timer sover du en normal nat?"],
   ["Hvor mange armbøjninger kan du tage i træk?", "Hvor gammel var du, da du fik din første telefon?"],
@@ -44,7 +44,7 @@ export const MULDVARP = [
   ["Hvor mange timer før en fest begynder du at glæde dig?", "Hvor mange timer efter en fest har du tømmermænd?"]
 ];
 
-// Emoji-biffen. Alternative titler skilles med |
+// Filmaften. Alternative titler skilles med |
 export const FILM = [
   "Titanic", "Løvernes konge|The Lion King", "Find Nemo|Finding Nemo", "Alene hjemme|Home Alone", "Frost|Frozen",
   "Star Wars", "Harry Potter", "Ringenes herre|Lord of the Rings|The Lord of the Rings", "Jurassic Park", "Dødens gab|Jaws",

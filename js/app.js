@@ -345,11 +345,11 @@ document.addEventListener("keydown", e => {
 
 // ---------- Bror-bogen ----------
 const BOOKTYPES = [
-  { k: "prompt", label: "10-sekunders-emner", help: "Ting at beskrive i \"10 sekunder\", fx \"Mormors køkken\" eller \"Dinkus første kortfilm\"." },
-  { k: "word", label: "Tegneord", help: "Ord til Dinkus Studie. Kælenavne, inside jokes, personer og steder virker alle." },
-  { k: "question", label: "Varm-stol-spørgsmål", help: "Skriv {n} hvor brorens navn skal stå, eller vælg hvem spørgsmålet handler om." },
+  { k: "prompt", label: "Minder-emner", help: "Ting at beskrive i \"Minder\", fx \"Mormors køkken\" eller \"Dinkus første kortfilm\"." },
+  { k: "word", label: "Tegneord", help: "Ord til Scribble. Kælenavne, inside jokes, personer og steder virker alle." },
+  { k: "question", label: "Tankelæser-spørgsmål", help: "Skriv {n} hvor brorens navn skal stå, eller vælg hvem spørgsmålet handler om." },
   { k: "mlt", label: "Mest tilbøjelig til", help: "Afslut sætningen \"Hvem er mest tilbøjelig til at …\"." },
-  { k: "film", label: "Film", help: "Film til Emoji-biffen. Skriv andre titler efter en |, fx \"Find Nemo|Finding Nemo\"." }];
+  { k: "film", label: "Film", help: "Film til Filmaften. Skriv andre titler efter en |, fx \"Find Nemo|Finding Nemo\"." }];
 let book = [], unsubBook = null, bookTab = "prompt";
 function watchBook() {
   if (unsubBook || !api.watchBook) return;

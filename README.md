@@ -14,10 +14,10 @@ Spil her: https://twostepspinaround.github.io/Topidi/
 - **3D-festø**: alle går rundt som figurer med deres emoji som hoved. Gå med WASD/piletaster (eller tryk på mobilen), dans med mellemrum. Hver portal er et spil. Hosten starter spillet ved at gå ind i portalen og trykke E.
 - **Stemmechat**: "Gå med i stemmechat" øverst i rummet. Slå lyd fra med knappen eller M. Grøn ring = taler.
   3D og stemmer går direkte mellem jer via PeerJS (gratis, ingen opsætning). Spillene og pointene kører via Firebase.
-- **Bror-bogen** (i lobbyen): jeres egne 10-sekunders-emner, tegneord, spørgsmål, "mest tilbøjelig til" og film. Blandes ind i spillene.
+- **Bror-bogen** (i lobbyen): jeres egne Minder-emner, tegneord, spørgsmål, "mest tilbøjelig til" og film. Blandes ind i spillene.
 
 ## Spil
-Hvem skrev det? · 10 sekunder · Bror-skalaen · Muldvarpen (mindst 3) · Emoji-biffen · Dinkus Studie (tegn og gæt) · Den varme stol · Toches Parlament
+Skrevet i sten · Minder · Bølgelængde · Imposter (mindst 3) · Filmaften · Scribble (tegn og gæt) · Tankelæser · Who's most likely to…
 
 Alle spil giver lige mange point: vinderen af et spil får 100, de andre får point i forhold til vinderen.
 "← Tilbage til lobbyen" stopper spillet for alle (to tryk, ingen point). "Forlad rummet helt" kræver en bekræftelse.
@@ -26,7 +26,7 @@ Alle spil giver lige mange point: vinderen af et spil får 100, de andre får po
 - `index.html`, `css/style.css`: siden og udseendet
 - `js/app.js`: login, avatar, lobby, rum og point
 - `js/games/index.js`: listen over spil
-- `js/games/hvem-skrev-det.js`: "Hvem skrev det?"
+- `js/games/hvem-skrev-det.js`: "Skrevet i sten"
 - `js/games/faset.js`: fælles motor til spil i runder og faser (bruges af de nye spil)
 - `js/games/indhold.js`: indbyggede emner, ord og spørgsmål
 - `js/games/ti-sekunder.js`, `skala.js`, `muldvarp.js`, `emoji-film.js`, `tegn.js`, `varm-stol.js`, `parlament.js`: de nye spil

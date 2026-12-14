@@ -1,5 +1,5 @@
-// "Muldvarpen": alle får det samme spørgsmål, undtagen én, der får et andet.
-// Alle svarer med et tal. Så snakker I sammen i stemmechatten og stemmer muldvarpen ud.
+// "Imposter": alle får det samme spørgsmål, undtagen én, der får et andet.
+// Alle svarer med et tal. Så snakker I sammen i stemmechatten og stemmer imposteren ud.
 import { makeGame, ph, shuffle, esc, addSc, chip, isNum } from "./faset.js";
 import { MULDVARP } from "./indhold.js";
 
@@ -11,9 +11,9 @@ function round(g, c, r) {
 
 export default makeGame({
   id: "muldvarp",
-  name: "Muldvarpen",
+  name: "Imposter",
   icon: "🕵️",
-  description: "Alle får det samme spørgsmål, undtagen muldvarpen. Alle svarer med et tal. Snak sammen og stem muldvarpen ud.",
+  description: "Alle får det samme spørgsmål, undtagen imposteren. Alle svarer med et tal. Snak sammen og stem imposteren ud.",
   minPlayers: 3,
 
   start(g, c) {
@@ -51,13 +51,13 @@ export default makeGame({
       const card = `<div class="qcard"><p class="kick">Dit spørgsmål (de andre kan ikke se det)</p><h2>${esc(myQ)}</h2></div>`;
       if (c.done(c.me)) return card + `<h2 class="big">Låst: ${esc(String(c.val(c.me)).replace(".", ","))}. Venter på de andre…</h2>`;
       return card + `<form class="fg-write"><input inputmode="decimal" maxlength="12" autocomplete="off" placeholder="Skriv et tal" aria-label="Dit tal"><button class="big">Lås mit tal</button></form>
-        <p class="muted small">Du ved ikke, om du selv er muldvarpen. Det finder du ud af, når spørgsmålet bliver afsløret.</p>`;
+        <p class="muted small">Du ved ikke, om du selv er imposteren. Det finder du ud af, når spørgsmålet bliver afsløret.</p>`;
     }
     const answers = `<div class="fg-cards">${c.ids.map(u => `<div class="fg-ans"><p class="mv-num">${g.ans?.[u] == null ? "?" : esc(String(g.ans[u]).replace(".", ","))}</p>${chip(c.p(u))}</div>`).join("")}</div>`;
     if (g.phase === "vote") {
       const mine = c.val(c.me);
       return `<div class="qcard"><p class="kick">Det rigtige spørgsmål var</p><h2>${esc(g.q)}</h2></div>${answers}
-        ${iMole ? `<p class="kick mv-you">🤫 Du er muldvarpen! Du fik et andet spørgsmål. Bland dig.</p>` : `<p class="kick">Hvis dit spørgsmål var et andet, er du muldvarpen. Bland dig!</p>`}
+        ${iMole ? `<p class="kick mv-you">🤫 Du er imposteren! Du fik et andet spørgsmål. Bland dig.</p>` : `<p class="kick">Hvis dit spørgsmål var et andet, er du imposteren. Bland dig!</p>`}
         <p class="muted">Snak sammen i stemmechatten. Stem når I har snakket færdig. Du kan skifte stemme.</p>
         <div class="fg-picks big-picks">${c.ids.filter(u => u !== c.me).map(u => `<button class="fg-pick ${mine === u ? "on" : ""}" data-v="${esc(u)}" style="--c:${esc(c.p(u).color)}">${esc(c.p(u).avatar)} ${esc(c.name(u))}</button>`).join("")}</div>`;
     }
@@ -68,7 +68,7 @@ export default makeGame({
       return `<div class="fg-ans"><p>${chip(c.p(u))}${u === g.mole ? " 🕵️" : ""}</p><span class="muted small">${who.length ? "Stemmer fra " + who.map(esc).join(", ") : "Ingen stemmer"}</span></div>`;
     }).join("");
     return `<h2 class="big">${verdict}</h2><div class="qcard"><p class="kick">${mn}s spørgsmål var</p><h2>${esc(g.mq)}</h2></div>${answers}
-      <div class="fg-cards">${tally}</div><p class="kick">${g.caught ? "Alle der stemte på muldvarpen får +2" : `${mn} får +4`}</p>`;
+      <div class="fg-cards">${tally}</div><p class="kick">${g.caught ? "Alle der stemte på imposteren får +2" : `${mn} får +4`}</p>`;
   },
 
   bind(el, g, c) {

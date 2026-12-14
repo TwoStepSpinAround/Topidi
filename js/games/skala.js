@@ -1,4 +1,4 @@
-// "Bror-skalaen": én bror ser en hemmelig plads på en skala og giver et ledeord.
+// "Bølgelængde": én bror ser en hemmelig plads på en skala og giver et ledeord.
 // De andre sætter en markør. Jo tættere, jo flere point.
 import { makeGame, ph, shuffle, esc, clip, addSc, chip, isNum } from "./faset.js";
 import { SKALAER } from "./indhold.js";
@@ -25,7 +25,7 @@ const mark = (p, v, cls = "") => `<span class="sk-mark ${cls}" style="left:${v}%
 
 export default makeGame({
   id: "skala",
-  name: "Bror-skalaen",
+  name: "Bølgelængde",
   icon: "📏",
   description: "Én ser et hemmeligt punkt på en skala og giver et ledeord. De andre sætter en markør. Jo tættere, jo flere point.",
   minPlayers: 2,
