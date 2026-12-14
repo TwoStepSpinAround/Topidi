@@ -4,12 +4,14 @@
 // Grafik: rigtige teksturer (assets/tex, CC0), reflekterende hav, månelys med skygger,
 // palmer med lyskæder, diskokugle med lysstråler, ildfluer og glød (bloom).
 // three.js hentes via importmap'en i index.html.
+import { createMusic } from "./musik.js";
 let T = null, ADD = null;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const lerpA = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 const PORTAL_COLORS = ["#ff6a2b", "#2b8cff", "#16c79a", "#ff3d8b", "#b8359b", "#ffc400", "#7d5cff", "#00b3c7"];
 const rand = (a, b) => a + Math.random() * (b - a);
+const BEAT = Math.PI * 2 * 124 / 60;   // samme tempo som musikken
 
 async function loadThree() {
   if (T) return;
@@ -105,7 +107,7 @@ function animate(g, t, mv, dn, talk) {
 // ---------- verden ----------
 function buildWorld(sc, r, low) {
   const loader = new T.TextureLoader();
-  const W = { tick: [], palms: [] };   // ting der animeres hver frame: fn(t, dt)
+  const W = { tick: [], palms: [], disco: 0 };   // ting der animeres hver frame: fn(t, dt)
 
   // himmel: farveforløb, stjerner og måne
   const sky = new T.Mesh(new T.SphereGeometry(160, 32, 16), new T.ShaderMaterial({
@@ -144,6 +146,7 @@ function buildWorld(sc, r, low) {
   moonLight.shadow.bias = -.0006; moonLight.shadow.normalBias = .03;
   sc.add(moonLight);
   const party = ["#ff3d8b", "#ffc400", "#16c79a", "#2b8cff"].map(c => { const l = new T.PointLight(c, 30, 14, 1.6); sc.add(l); return l; });
+  W.tick.push(t => party.forEach((l, i) => l.intensity = 30 * W.disco));
   W.tick.push(t => party.forEach((l, i) => l.position.set(Math.cos(t * .8 + i * 1.57) * 3.4, 2.6 + Math.sin(t * 2 + i) * .4, Math.sin(t * .8 + i * 1.57) * 3.4)));
 
   // hav
@@ -197,7 +200,7 @@ function buildWorld(sc, r, low) {
     const m = new T.Mesh(tg, new T.MeshStandardMaterial({ color: "#111", emissive: cc, emissiveIntensity: 1, roughness: .15, metalness: .3 }));
     m.position.set(x, .32, z); m.receiveShadow = true; m.userData.k = Math.hypot(x, z) * 1.3 + Math.atan2(z, x); sc.add(m); tiles.push(m);
   }
-  W.tick.push(t => tiles.forEach(m => m.material.emissiveIntensity = .15 + 1.6 * Math.max(0, Math.sin(t * 4 - m.userData.k * 1.6))));
+  W.tick.push(t => tiles.forEach(m => m.material.emissiveIntensity = .05 + W.disco * 1.7 * Math.max(0, Math.sin(t * 4 - m.userData.k * 1.6))));
 
   // højttalere
   [-1, 1].forEach(s => {
@@ -206,7 +209,7 @@ function buildWorld(sc, r, low) {
     [.45, -.35].forEach((y, k) => {
       const cone = new T.Mesh(new T.CircleGeometry(k ? .36 : .22, 24), new T.MeshStandardMaterial({ color: "#222", emissive: "#ff3d8b", emissiveIntensity: 1.2 }));
       cone.position.set(0, y, .51); sp.add(cone);
-      W.tick.push(t => { const b = 1 + Math.max(0, Math.sin(t * 8.4)) * .08; cone.scale.set(b, b, 1); });
+      W.tick.push(t => { const b = 1 + W.disco * Math.pow(Math.max(0, Math.cos(t * BEAT)), 6) * .12; cone.scale.set(b, b, 1); cone.material.emissiveIntensity = .15 + W.disco * 1.1; });
     });
   });
 
@@ -224,7 +227,7 @@ function buildWorld(sc, r, low) {
     beam.rotation.z = .5 + (i % 2) * .15; beam.rotation.y = i / 6 * Math.PI * 2;
     const holder = new T.Group(); holder.rotation.y = i / 6 * Math.PI * 2; holder.add(beam); beams.add(holder);
   });
-  W.tick.push(t => { ball.rotation.y = t * .5; beams.rotation.y = t * .5; });
+  W.tick.push((t, dt) => { ball.rotation.y += dt * (.08 + .5 * W.disco); beams.rotation.y = ball.rotation.y; beams.visible = W.disco > .01; beams.children.forEach(h => h.children[0].material.opacity = .045 * W.disco); });
   W.ball = ball; W.rope = rope; W.beams = beams;
 
   // palmer med lyskæder
@@ -331,6 +334,7 @@ function makePortal(game, col, rockMat) {
 // opts: { net, me: () => {name,avatar,color}, games, isHost: () => bool, hostName: () => string, onStart(gameId) }
 export function createRoom3D(opts) {
   const S = { el: null, on: false, vis: true, keys: {}, pos: null, rot: 0, target: null, dance: false, lastSend: 0, lastSig: "", near: -1, nearSig: "", others: {}, dead: false };
+  const music = createMusic();
   let r, sc, cam, look, v1, v2, ray, plane, portals, mark, meG, ui, card, ro, composer, bloom, W;
   const low = matchMedia("(max-width: 700px)").matches || (navigator.hardwareConcurrency || 8) <= 4;
 
@@ -369,11 +373,11 @@ export function createRoom3D(opts) {
     ui.innerHTML = `<div class="hhint">Klik på øen og gå med WASD eller piletasterne. På mobilen: tryk hvor du vil hen. Gå ind i en portal for at starte et spil.</div>
       <button class="hdance" type="button">💃 Dans (mellemrum)</button><div class="hcard" hidden></div>`;
     card = ui.querySelector(".hcard");
-    ui.querySelector(".hdance").onclick = () => { S.dance = !S.dance; S.target = null; };
+    ui.querySelector(".hdance").onclick = () => { music.unlock(); S.dance = !S.dance; S.target = null; };
     const cv = r.domElement; cv.tabIndex = 0;
     cv.setAttribute("aria-label", "3D-festø. Gå med WASD eller piletasterne, dans med mellemrum, start spillet ved en portal med E.");
     let pd = null;
-    cv.addEventListener("pointerdown", e => { pd = { x: e.clientX, y: e.clientY }; cv.focus({ preventScroll: true }); });
+    cv.addEventListener("pointerdown", e => { music.unlock(); pd = { x: e.clientX, y: e.clientY }; cv.focus({ preventScroll: true }); });
     cv.addEventListener("pointerup", e => {
       if (!pd || Math.abs(e.clientX - pd.x) + Math.abs(e.clientY - pd.y) > 10) return; pd = null;
       const b = cv.getBoundingClientRect();
@@ -385,6 +389,7 @@ export function createRoom3D(opts) {
     const MOVE = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
     cv.addEventListener("keydown", e => {
       const k = e.key.toLowerCase();
+      music.unlock();
       if (MOVE.includes(k)) { S.keys[k] = true; e.preventDefault(); }
       else if (k === " ") { e.preventDefault(); if (!e.repeat) { S.dance = !S.dance; S.target = null; } }
       else if (k === "e" || k === "enter") { e.preventDefault(); start(); }
@@ -468,6 +473,10 @@ export function createRoom3D(opts) {
     const nsig = ni + "|" + names.join(",") + "|" + opts.isHost();
     if (nsig !== S.nearSig) { S.nearSig = nsig; S.near = ni; showCard(ni, names); }
 
+    // diskolys og musik kun når nogen danser
+    const dancing = S.dance || Object.values(S.others).some(o => o.g && o.d);
+    W.disco += ((dancing ? 1 : 0) - W.disco) * Math.min(1, dt * (dancing ? 2.5 : 1.2));
+    music.level(S.vis ? W.disco : 0);
     if (!S.vis) return;
     W.tick.forEach(fn => fn(t, dt));
     const far = S.aspect < 1 ? 1.5 : 1;
@@ -501,6 +510,6 @@ export function createRoom3D(opts) {
       S.nearSig = "x";
       if (!S.on) { S.on = true; S.t = 0; requestAnimationFrame(loop); }
     },
-    destroy() { S.dead = true; ro?.disconnect(); try { composer?.dispose?.(); r?.dispose(); } catch {} r?.domElement.remove(); ui?.remove(); }
+    destroy() { S.dead = true; music.stop(); ro?.disconnect(); try { composer?.dispose?.(); r?.dispose(); } catch {} r?.domElement.remove(); ui?.remove(); }
   };
 }
