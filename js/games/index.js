@@ -7,6 +7,9 @@
 // Spil i runder og faser kan bygges med makeGame() fra ./faset.js.
 import hvemSkrevDet from "./hvem-skrev-det.js";
 import tiSekunder from "./ti-sekunder.js";
+import skala from "./skala.js";
+import muldvarp from "./muldvarp.js";
+import emojiFilm from "./emoji-film.js";
 import tegn from "./tegn.js";
 import varmStol from "./varm-stol.js";
 import parlament from "./parlament.js";
@@ -14,6 +17,9 @@ import parlament from "./parlament.js";
 export const GAMES = [
   hvemSkrevDet,
   tiSekunder,
+  skala,
+  muldvarp,
+  emojiFilm,
   tegn,
   varmStol,
   parlament,

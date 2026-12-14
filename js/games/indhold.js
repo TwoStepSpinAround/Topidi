@@ -9,3 +9,56 @@ export const TILBØJELIG = ["blive statsminister", "danse på et bord først i a
 
 export const HELLERE = [["Kun danse til ABBA resten af livet", "Aldrig danse igen"], ["Vinde Champions League", "Vinde en Oscar"], ["Være statsminister i et år", "Være rockstjerne i et år"], ["Feste på Ibiza hver sommer", "Stå på ski i Alperne hver vinter"], ["Spise mors mad for evigt", "Spise på en hvilken som helst restaurant for evigt"], ["Altid være DJ", "Altid være den der kører"], ["Kunne læse dine brødres tanker", "Have dine brødre kunne læse dine"], ["Opgive musik", "Opgive sport"], ["Genopleve din bedste bytur", "Se én dag ti år frem"], ["Have fars dansemoves", "Have mors sangstemme"]];
 
+
+// Bror-skalaen: to yderpunkter.
+export const SKALAER = [
+  ["Kedelig søndag", "Vildeste fest"], ["Kold", "Varm"], ["Overvurderet", "Undervurderet"],
+  ["Pinligt", "Sejt"], ["Nemt", "Umuligt"], ["Ufarligt", "Livsfarligt"], ["Grimt", "Smukt"],
+  ["Mor ville elske det", "Mor ville hade det"], ["Pibe-agtigt", "Dinku-agtigt"], ["Toche-agtigt", "Pibe-agtigt"],
+  ["Dårlig dansemove", "Legendarisk dansemove"], ["Dårligt filmplot", "Oscar-vinder"], ["Venstrefløj", "Højrefløj"],
+  ["Morgenmad", "Natmad"], ["Børnefødselsdag", "Efterfest"], ["Dårlig sang", "Banger"],
+  ["Ligegyldigt", "Vigtigt"], ["Introvert", "Ekstrovert"], ["Lavbudget", "Luksus"], ["Normal", "Mærkelig"],
+  ["Uskyldig", "Skyldig"], ["Kunst", "Ikke kunst"], ["Sport", "Ikke sport"], ["Gammeldags", "Moderne"],
+  ["Ondt", "Godt"], ["Dum idé", "Genial idé"], ["Lugter dårligt", "Lugter godt"], ["Svært at tegne", "Nemt at tegne"]
+];
+
+// Muldvarpen: alle får det første spørgsmål, muldvarpen får det andet. Svarene er tal i samme område.
+export const MULDVARP = [
+  ["Hvor mange øl drikker du til en god fest?", "Hvor mange timer sover du en normal nat?"],
+  ["Hvor mange armbøjninger kan du tage i træk?", "Hvor gammel var du, da du fik din første telefon?"],
+  ["Hvor mange timer danser du til en fest?", "Hvor mange gange om ugen spiser du morgenmad?"],
+  ["Hvor mange gange har du været i byen den sidste måned?", "Hvor mange søskende har din bedste ven?"],
+  ["Hvor mange film ser du om måneden?", "Hvor mange par sko ejer du?"],
+  ["Hvad er den højeste karakter, du har fået i matematik?", "Hvor mange kopper kaffe drikker du om dagen?"],
+  ["Hvor mange minutter bruger du på at gøre dig klar til en fest?", "Hvor mange minutter tager det at gå til din nærmeste Netto?"],
+  ["Hvor mange lande har du været i?", "Hvor mange planter har du derhjemme?"],
+  ["Hvor gammel var du, da du var fuld første gang?", "Hvor gammel var du, da du lærte at cykle uden støttehjul?"],
+  ["Hvor mange procent af tiden har du ret i en diskussion?", "Hvor mange procent er dit batteri på lige nu?"],
+  ["Hvor mange timer kunne du holde ud at se Toche holde tale?", "Hvor mange timer bruger du på din telefon om dagen?"],
+  ["Hvor mange sange kan du teksten til udenad?", "Hvor mange kontakter har du på din telefon (i hundreder)?"],
+  ["Hvor mange kilometer kan du løbe uden at stoppe?", "Hvor mange etager har den højeste bygning, du har boet i?"],
+  ["Hvor mange år gammel føler du dig indeni?", "Hvor mange år tror du, du bliver ved med at gå i byen?"],
+  ["Hvor mange gange har du grædt til en film?", "Hvor mange gange har du skiftet frisure?"],
+  ["Hvor mange point ud af 10 giver du mors mad?", "Hvor mange point ud af 10 giver du din egen dansestil?"],
+  ["Hvor mange kebab spiser du om måneden?", "Hvor mange gange om måneden ringer du til mor?"],
+  ["Hvor mange timer før en fest begynder du at glæde dig?", "Hvor mange timer efter en fest har du tømmermænd?"]
+];
+
+// Emoji-biffen. Alternative titler skilles med |
+export const FILM = [
+  "Titanic", "Løvernes konge|The Lion King", "Find Nemo|Finding Nemo", "Alene hjemme|Home Alone", "Frost|Frozen",
+  "Star Wars", "Harry Potter", "Ringenes herre|Lord of the Rings|The Lord of the Rings", "Jurassic Park", "Dødens gab|Jaws",
+  "Ghostbusters", "Toy Story", "Shrek", "Matrix|The Matrix", "Inception", "Gudfaderen|The Godfather", "Pulp Fiction",
+  "Forrest Gump", "Avatar", "Spider-Man|Spiderman", "Batman", "Joker", "Barbie", "Oppenheimer", "Top Gun", "Rocky",
+  "Pirates of the Caribbean", "Indiana Jones", "Tilbage til fremtiden|Back to the Future",
+  "Ratatouille", "Op|Up", "Biler|Cars", "Kung Fu Panda", "Madagascar", "Mamma Mia",
+  "Grease", "Dirty Dancing", "Saturday Night Fever", "La La Land", "Whiplash", "Black Swan", "Fight Club",
+  "Gladiator", "Interstellar", "Gravity", "Sound of Music|The Sound of Music",
+  "Druk|Another Round", "Festen", "Jagten", "Klovn the Movie|Klovn", "Olsen-banden", "Blinkende lygter",
+  "Adams æbler", "Ternet Ninja", "Flammen og Citronen|Flammen & Citronen", "Den skaldede frisør",
+  "The Wolf of Wall Street", "Hangover|The Hangover", "Mean Girls", "Superbad", "Space Jam", "Cool Runnings",
+  "Karate Kid|The Karate Kid", "Rush Hour", "Mission Impossible", "James Bond", "Fast and Furious|Fast & Furious",
+  "Paddington", "Minions", "Grusomme mig|Despicable Me", "Coco", "Inside Out|Inderst inde", "Aladdin",
+  "Den lille havfrue|The Little Mermaid", "Skønheden og udyret|Beauty and the Beast", "Tarzan", "Pocahontas",
+  "E.T.", "King Kong", "Godzilla"
+];

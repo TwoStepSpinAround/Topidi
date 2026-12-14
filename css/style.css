@@ -183,3 +183,28 @@ button.danger{background:#ff5d5d;color:#fff}
 .kk-btn:disabled{opacity:.4}
 .kk-count{font-size:2rem;font-weight:900}
 .kk-list{text-align:left}
+
+/* Bror-skalaen */
+.sk{margin:14px 0 10px}
+.sk-ends{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:8px}
+.sk-bar{position:relative;height:58px;border-radius:29px;background:linear-gradient(90deg,#2b8cff,#7d5cff 50%,#ff3d8b);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25);cursor:pointer;overflow:visible}
+.sk-zone{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.sk-zone b{font-size:.7rem;opacity:.85;padding-bottom:2px}
+.sk-zone.z1{background:rgba(255,255,255,.18)}.sk-zone.z2{background:rgba(255,255,255,.28)}
+.sk-zone.z3{background:rgba(22,199,154,.55)}.sk-zone.z4{background:#16c79a}
+.sk-target{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+.sk-mark{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;background:var(--c,#fff);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:left .08s}
+.sk-range{width:100%;margin:6px 0 12px;accent-color:#ffc400}
+/* Muldvarpen */
+.mv-num{font-size:2rem!important;font-weight:800}
+.mv-you{color:#ffc400}
+/* Emoji-biffen */
+.ef-big{font-size:4.2rem;text-align:center;letter-spacing:.2em;margin:6px 0 12px}
+.ef-show{font-size:2.6rem;min-height:3.4rem;text-align:center;background:rgba(255,255,255,.1);border-radius:16px;margin-bottom:10px}
+.ef-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:190px;overflow:auto;padding:4px;margin-bottom:10px;background:rgba(0,0,0,.15);border-radius:12px}
+.ef-pal button{font-size:1.5rem;padding:4px;background:transparent;border:0;border-radius:8px;cursor:pointer}
+.ef-pal button:hover{background:rgba(255,255,255,.18)}
+.ef-films .fg-pick{flex:1 1 180px;font-size:1.05rem;padding:14px}
+.ef-hint{font-family:ui-monospace,monospace;letter-spacing:.05em;text-align:center}
+.ef-log{margin-top:10px}
+.sk-clip{position:absolute;inset:0;border-radius:29px;overflow:hidden;pointer-events:none}
