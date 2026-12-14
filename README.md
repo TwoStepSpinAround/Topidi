@@ -10,12 +10,26 @@ Spil her: https://twostepspinaround.github.io/Topidi/
 3. Host et rum (du får en kode på 4 tegn) eller deltag i et åbent rum. Der må være lige så mange med, som I vil.
 4. Hosten vælger et spil. Når spillet er slut, ses stillingen, og hosten vælger det næste.
 
+## I rummet
+- **3D-festø**: alle går rundt som figurer med deres emoji som hoved. Gå med WASD/piletaster (eller tryk på mobilen), dans med mellemrum. Hver portal er et spil. Hosten starter spillet ved at gå ind i portalen og trykke E.
+- **Stemmechat**: "Gå med i stemmechat" øverst i rummet. Slå lyd fra med knappen eller M. Grøn ring = taler.
+  3D og stemmer går direkte mellem jer via PeerJS (gratis, ingen opsætning). Spillene og pointene kører via Firebase.
+- **Bror-bogen** (i lobbyen): jeres egne steder, 10-sekunders-emner, tegneord, spørgsmål, "mest tilbøjelig til" og arena-udfordringer. Blandes ind i spillene.
+
+## Spil
+Hvem skrev det? · Hvornår blev det skrevet? · 10 sekunder · Bror-atlasset · Dinkus Studie (tegn og gæt) · Den varme stol · Toches Parlament · Pibes Arena · Klik-kamp
+
 ## Filer
 - `index.html`, `css/style.css`: siden og udseendet
 - `js/app.js`: login, avatar, lobby, rum og point
 - `js/games/index.js`: listen over spil
 - `js/games/hvem-skrev-det.js`: "Hvem skrev det?"
 - `js/games/klik-kamp.js`: et lille test-spil
+- `js/games/faset.js`: fælles motor til spil i runder og faser (bruges af de nye spil)
+- `js/games/indhold.js`: indbyggede emner, ord, spørgsmål, steder og udfordringer
+- `js/games/ti-sekunder.js`, `atlas.js`, `tegn.js`, `varm-stol.js`, `afstemning.js`: de nye spil
+- `js/rum3d.js`: 3D-festøen · `js/net.js`: direkte forbindelse og stemmechat · `js/kort.js`: verdenskortet
+- `data/world.json`: landegrænser til kortet
 - `js/config.js`: Firebase-indstillinger (tom = demo-tilstand)
 - `firestore.rules`: sikkerhedsregler til Firebase-databasen
 

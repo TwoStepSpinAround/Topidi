@@ -1,10 +1,10 @@
 // Demo-backend: ingen server. Alt gemmes i browserens localStorage,
 // og faner i samme browser holdes synkroniseret. Hver fane er sin egen "bruger".
-const ROOMS = "topidi-demo-rooms", PROFILES = "topidi-demo-profiles", ME = "topidi-demo-user";
+const ROOMS = "topidi-demo-rooms", PROFILES = "topidi-demo-profiles", ME = "topidi-demo-user", BOOK = "topidi-demo-book";
 const listeners = new Set();
 const read = k => JSON.parse(localStorage.getItem(k) || "{}");
 const write = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); setTimeout(() => listeners.forEach(f => f()), 0); };
-window.addEventListener("storage", e => { if (e.key === ROOMS) listeners.forEach(f => f()); });
+window.addEventListener("storage", e => { if (e.key === ROOMS || e.key === BOOK) listeners.forEach(f => f()); });
 
 function setPath(obj, path, value) {
   const keys = path.split(".");
@@ -52,6 +52,12 @@ export function createDemoBackend() {
       const f = () => cb(read(ROOMS)[code] || null);
       listeners.add(f); f(); return () => listeners.delete(f);
     },
+    watchBook(cb) {
+      const f = () => cb(Object.entries(read(BOOK)).map(([id, b]) => ({ ...b, id })));
+      listeners.add(f); f(); return () => listeners.delete(f);
+    },
+    async addBook(item) { const all = read(BOOK); all["b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = item; write(BOOK, all); },
+    async deleteBook(id) { const all = read(BOOK); delete all[id]; write(BOOK, all); },
     watchOpenRooms(cb) {
       const f = () => cb(Object.values(read(ROOMS)).filter(r => r.status === "lobby" || r.status === "playing"));
       listeners.add(f); f(); return () => listeners.delete(f);

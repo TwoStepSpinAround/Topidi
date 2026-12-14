@@ -1,12 +1,15 @@
 import { firebaseConfig } from "./config.js";
 import { createDemoBackend } from "./backend-demo.js";
 import { GAMES } from "./games/index.js";
+import { createNet } from "./net.js";
+import { createRoom3D } from "./rum3d.js";
+import { makeMap } from "./kort.js";
 
 const AVATARS = ["🦊","🐻","🐼","🦁","🐯","🐸","🐵","🦄","🐲","🦖","🐙","🦈","🐺","🐧","🦅","🤖","👽","👻","🥷","🧙‍♂️","🤠","😎","🧛‍♂️","💀"];
 const COLORS = ["#ff5d5d","#ffb83d","#ffe14d","#4cd97b","#3db8ff","#8a6bff","#ff6bd5","#f2f2f2"];
 
 const $ = id => document.getElementById(id);
-const screens = ["login", "profile", "lobby", "room"];
+const screens = ["login", "profile", "lobby", "room", "book"];
 function show(name) { screens.forEach(s => $("screen-" + s).hidden = s !== name); }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function avatarHTML(p, extra = "") {
@@ -42,6 +45,7 @@ async function onUser(u) {
 }
 
 function afterProfile() {
+  watchBook();
   const code = new URLSearchParams(location.hash.slice(1)).get("rum");
   if (code) joinRoom(code.toUpperCase()); else openLobby();
 }
@@ -161,12 +165,16 @@ function enterRoom(code) {
   show("room");
   unsubRoom?.();
   unsubRoom = api.watchRoom(code, r => { room = r; renderRoom(); });
+  startLive(code);
 }
 function stopGame() { try { active?.instance?.destroy?.(); } catch (e) { console.error(e); } active = null; }
 function leaveRoomView() {
   stopGame();
+  stopLive();
+  const wasInRoom = !!roomCode;
   unsubRoom?.(); unsubRoom = null; room = null; roomCode = null;
-  if (location.hash) history.replaceState(null, "", location.pathname);
+  // Ryd kun adressen hvis vi faktisk var i et rum, så en invitation overlever login.
+  if (wasInRoom && location.hash) history.replaceState(null, "", location.pathname);
 }
 const isHost = () => room?.hostUid === user.uid;
 function activePlayers() {
@@ -178,6 +186,7 @@ const inGame = fields => Object.fromEntries(Object.entries(fields).map(([k, v]) 
 function renderRoom() {
   if (!room || room.status === "closed") {
     stopGame();
+    $("room-3d").hidden = true;
     $("room-players").innerHTML = "";
     $("room-main").innerHTML = `<p class="status">Rummet er lukket${room?.closedBy ? ` (${esc(room.closedBy)} gik)` : ""}.</p>
       <button class="big" id="btn-back">Tilbage til lobbyen</button>`;
@@ -191,7 +200,9 @@ function renderRoom() {
       <b>${room.totals?.[uid] || 0}</b>${uid === room.hostUid ? `<span class="host">👑 host</span>` : ""}</li>`).join("");
 
   const g = room.game;
-  if (room.status === "playing" && g && g.phase !== "done") {
+  const playing = room.status === "playing" && g && g.phase !== "done";
+  $("room-3d").hidden = !!playing;
+  if (playing) {
     if (active?.gameId !== g.id) {
       stopGame();
       const def = GAMES.find(x => x.id === g.type);
@@ -203,6 +214,7 @@ function renderRoom() {
       const ctx = {
         code: roomCode, me: user.uid, isHost: isHost(),
         players: activePlayers,
+        book: () => book,
         update: fields => api.setFields(roomCode, inGame(fields)).catch(console.error),
         transact: fn => api.transactRoom(roomCode, r => {
           if (r.game?.id !== gameId) return null;
@@ -241,18 +253,173 @@ function renderRoom() {
   $("room-main").innerHTML = html;
 }
 
-$("room-main").addEventListener("click", e => {
-  const b = e.target.closest("[data-game]");
-  if (!b || !isHost()) return;
-  const def = GAMES.find(x => x.id === b.dataset.game);
-  if (Object.keys(activePlayers()).length < (def.minPlayers || 1)) {
-    b.querySelector("small").textContent = `Kræver mindst ${def.minPlayers} spillere.`; return;
-  }
+// Starter et spil (kun host). Returnerer en fejltekst, hvis det ikke kan lade sig gøre.
+function startGame(gameId) {
+  if (!isHost() || !room || room.status === "playing") return "";
+  const def = GAMES.find(x => x.id === gameId);
+  if (!def) return "Ukendt spil.";
+  if (Object.keys(activePlayers()).length < (def.minPlayers || 1)) return `Kræver mindst ${def.minPlayers} spillere.`;
   api.setFields(roomCode, {
     status: "playing",
     game: { type: def.id, id: Math.random().toString(36).slice(2, 10), startedAt: Date.now() }
   }).catch(console.error);
+  return "";
+}
+$("room-main").addEventListener("click", e => {
+  const b = e.target.closest("[data-game]");
+  if (!b || !isHost()) return;
+  const err = startGame(b.dataset.game);
+  if (err) b.querySelector("small").textContent = err;
 });
+
+// ---------- 3D-rum og stemmechat ----------
+let net = null, room3d = null, voiceErr = "", needTap = false;
+window.topidiDebug = { get net() { return net; } };   // til fejlfinding i konsollen
+function startLive(code) {
+  stopLive();
+  net = createNet(code, { uid: user.uid, name: profile.name, avatar: profile.avatar, color: profile.color });
+  net.on("roster", renderVoice);
+  net.on("voice", renderVoice);
+  net.on("status", renderVoice);
+  net.on("levels", renderLevels);
+  net.on("needtap", () => { needTap = true; renderVoice(); });
+  room3d = createRoom3D({
+    net, games: GAMES,
+    me: () => ({ name: profile.name, avatar: profile.avatar, color: profile.color }),
+    isHost: () => isHost(),
+    hostName: () => room?.players?.[room.hostUid]?.name || "hosten",
+    onStart: id => { const err = startGame(id); if (err) alert(err); }
+  });
+  room3d.mount($("room-3d"));
+  renderVoice();
+}
+function stopLive() {
+  room3d?.destroy(); room3d = null;
+  net?.destroy(); net = null;
+  voiceErr = ""; needTap = false;
+  $("room-3d").innerHTML = ""; $("voice-bar").innerHTML = "";
+}
+function vChip(pid, info, state) {
+  return `<span class="vchip" data-pid="${esc(pid)}">${avatarHTML(info, "sm")}${esc(info?.name || "?")}${info?.muted ? " 🔇" : ""}${state ? ` <small>${esc(state)}</small>` : ""}</span>`;
+}
+function renderVoice() {
+  const el = $("voice-bar");
+  if (!net || !el) return;
+  const inVoice = net.inVoice();
+  const others = net.roster().filter(r => r.pid !== net.id && r.info?.voice);
+  if (!inVoice) {
+    el.innerHTML = `<button id="btn-voice" class="vjoin">🎙️ Gå med i stemmechat</button>
+      <span class="small">${others.length ? others.map(r => esc(r.info.name)).join(", ") + (others.length > 1 ? " snakker" : " snakker") : "Snak sammen mens I spiller"}</span>
+      ${voiceErr ? `<p class="error small">${esc(voiceErr)}</p>` : ""}`;
+    $("btn-voice").onclick = async () => {
+      $("btn-voice").disabled = true; $("btn-voice").textContent = "Spørger om mikrofon…";
+      const r = await net.joinVoice();
+      voiceErr = r.ok ? "" : r.why;
+      renderVoice();
+    };
+    return;
+  }
+  const st = pid => { const s = net.callState(pid); return !s ? "forbinder…" : s === "connected" ? "" : s === "failed" ? "ingen forbindelse" : "forbinder…"; };
+  el.innerHTML = `<div class="vchips">${vChip(net.id, net.me, "dig")}${others.map(r => vChip(r.pid, r.info, st(r.pid))).join("")}</div>
+    <button id="btn-mute" class="${net.me.muted ? "muted-on" : ""}" aria-pressed="${net.me.muted}">${net.me.muted ? "🔇 Slå lyd til" : "🎙️ Slå lyd fra"}</button>
+    <button id="btn-voice-leave" class="link">Forlad stemmechat</button><span class="small muted">Tryk M for at slå lyd fra</span>
+    ${needTap ? `<button id="btn-tap">🔊 Tryk for at høre de andre</button>` : ""}`;
+  $("btn-mute").onclick = () => net.toggleMute();
+  $("btn-voice-leave").onclick = () => net.leaveVoice();
+  const tap = $("btn-tap"); if (tap) tap.onclick = () => { needTap = false; net.playAll(); renderVoice(); };
+  renderLevels();
+}
+function renderLevels() {
+  if (!net) return;
+  document.querySelectorAll(".vchip[data-pid]").forEach(e => e.classList.toggle("talk", !!net.levels[e.dataset.pid]));
+}
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "m" || e.ctrlKey || e.metaKey || e.altKey || !net?.inVoice()) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return;
+  net.toggleMute();
+});
+
+// ---------- Bror-bogen ----------
+const BOOKTYPES = [
+  { k: "place", label: "Steder", help: "Steder der betyder noget for jer. Bror-atlasset blander dem ind, og pointene er strengere på jeres egne steder." },
+  { k: "prompt", label: "10-sekunders-emner", help: "Ting at beskrive i \"10 sekunder\", fx \"Mormors køkken\" eller \"Dinkus første kortfilm\"." },
+  { k: "word", label: "Tegneord", help: "Ord til Dinkus Studie. Kælenavne, inside jokes, personer og steder virker alle." },
+  { k: "question", label: "Varm-stol-spørgsmål", help: "Skriv {n} hvor brorens navn skal stå, eller vælg hvem spørgsmålet handler om." },
+  { k: "mlt", label: "Mest tilbøjelig til", help: "Afslut sætningen \"Hvem er mest tilbøjelig til at …\"." },
+  { k: "duel", label: "Arena-udfordringer", help: "Udfordringer til Arenaen. De andre stemmer om vinderen." }];
+let book = [], unsubBook = null, bookTab = "place", bookPin = null, bookMap = null;
+function watchBook() {
+  if (unsubBook || !api.watchBook) return;
+  unsubBook = api.watchBook(list => {
+    if (!list) return;
+    book = list.filter(b => b && typeof b.k === "string");
+    if (!$("screen-book").hidden) renderBookList();
+  });
+}
+function openBook() {
+  show("book");
+  $("book-tabs").innerHTML = BOOKTYPES.map(t => `<button data-bk="${t.k}" class="${t.k === bookTab ? "on" : ""}">${esc(t.label)}</button>`).join("");
+  const ty = BOOKTYPES.find(t => t.k === bookTab);
+  $("book-help").textContent = ty.help;
+  $("book-msg").textContent = "";
+  bookPin = null; bookMap = null;
+  const f = $("book-form");
+  if (bookTab === "place") {
+    f.innerHTML = `<input id="bk-n" maxlength="80" placeholder="Stedets navn, fx Mormors sommerhus">
+      <input id="bk-c" maxlength="160" placeholder="Ledetråden de andre ser, fx Hvor Toche brækkede armen i 2009">
+      <div class="map" id="bk-map"></div><p class="small muted" id="bk-pin">Klik på kortet for at sætte det præcise sted. Zoom tæt ind.</p>
+      <button class="big">Tilføj til bogen</button>`;
+    makeMap($("bk-map"), { onPick: p => { bookPin = p; bookMap?.set([{ ...p, c: "#ff3d8b" }]); $("bk-pin").textContent = `Sted sat: ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}. Klik igen for at flytte det.`; } })
+      .then(m => { bookMap = m; });
+  } else {
+    const ph = { prompt: "fx Fars have en søndag", word: "fx Toches valgkrus", question: "fx Hvad er {n}s værste vane?", mlt: "fx falde i søvn til efterfesten", duel: "fx Bedste målfejring med en pude" }[bookTab];
+    const players = Object.values(room?.players || {}).filter(p => !p.left);
+    f.innerHTML = `<input id="bk-t" maxlength="200" placeholder="${esc(ph)}">${bookTab === "question" ? `<p class="small muted">Spørgsmålet kan bruges om alle brødre.</p>` : ""}
+      <button class="big">Tilføj til bogen</button>`;
+  }
+  renderBookList();
+}
+function renderBookList() {
+  const items = book.filter(b => b.k === bookTab).sort((a, b) => (b.at || 0) - (a.at || 0));
+  $("book-list").innerHTML = items.length ? items.map(b => `<li><div><b>${esc(b.k === "place" ? b.n : b.t)}</b>
+      <small>${b.k === "place" ? esc(b.clue) + " · " : ""}tilføjet af ${esc(b.byName || "?")}</small></div>
+      <button class="link" data-del="${esc(b.id)}">Fjern</button></li>`).join("")
+    : `<li class="muted">Ingen endnu. Spillene bruger de indbyggede, indtil I tilføjer jeres egne.</li>`;
+}
+$("book-tabs").onclick = e => { const b = e.target.closest("[data-bk]"); if (b) { bookTab = b.dataset.bk; openBook(); } };
+$("book-list").onclick = async e => {
+  const b = e.target.closest("[data-del]");
+  if (!b) return;
+  try { await api.deleteBook(b.dataset.del); } catch (err) { console.error(err); $("book-msg").textContent = "Kunne ikke fjerne: " + (err.code || err.message); }
+};
+$("book-form").onsubmit = async e => {
+  e.preventDefault();
+  let item;
+  if (bookTab === "place") {
+    const n = $("bk-n").value.trim(), c = $("bk-c").value.trim();
+    if (!n || !c) { $("book-msg").textContent = "Skriv et navn og en ledetråd."; return; }
+    if (!bookPin) { $("book-msg").textContent = "Klik på kortet for at sætte stedet."; return; }
+    item = { k: "place", n: n.slice(0, 80), clue: c.slice(0, 160), lat: +bookPin.lat.toFixed(5), lng: +bookPin.lng.toFixed(5) };
+  } else {
+    const t = $("bk-t").value.trim();
+    if (!t) { $("book-msg").textContent = "Skriv noget først."; return; }
+    item = { k: bookTab, t: t.slice(0, 200) };
+  }
+  Object.assign(item, { by: user.uid, byName: profile.name, at: Date.now() });
+  $("book-msg").textContent = "Gemmer…";
+  try {
+    await api.addBook(item);
+    $("book-msg").textContent = "Tilføjet!";
+    if (bookTab === "place") { $("bk-n").value = ""; $("bk-c").value = ""; bookPin = null; bookMap?.set([]); }
+    else $("bk-t").value = "";
+  } catch (err) {
+    console.error(err);
+    $("book-msg").textContent = "Kunne ikke gemme: " + (err.code || err.message) + (err.code === "permission-denied" ? " (husk at opdatere reglerne i Firebase)" : "");
+  }
+};
+$("btn-book").onclick = openBook;
+$("btn-book-back").onclick = openLobby;
 
 async function finishGame(gameId, scores) {
   if (!isHost()) return;

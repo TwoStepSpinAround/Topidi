@@ -62,6 +62,12 @@ export async function createFirebaseBackend(config) {
     watchRoom(code, cb) {
       return F.onSnapshot(roomRef(code), s => cb(s.exists() ? s.data() : null));
     },
+    // Bror-bogen: jeres egne steder, ord og spørgsmål.
+    watchBook(cb) {
+      return F.onSnapshot(F.collection(db, "book"), snap => cb(snap.docs.map(d => ({ ...d.data(), id: d.id }))), () => cb(null));
+    },
+    addBook: item => F.addDoc(F.collection(db, "book"), item),
+    deleteBook: id => F.deleteDoc(F.doc(db, "book", id)),
     watchOpenRooms(cb) {
       const q = F.query(F.collection(db, "rooms"), F.where("status", "in", ["lobby", "playing"]), F.limit(30));
       return F.onSnapshot(q, snap => cb(snap.docs.map(d => d.data())), () => cb([]));

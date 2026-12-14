@@ -14,7 +14,7 @@
   <section id="screen-login" class="screen">
     <div class="bros">🧍‍♂️🧍‍♂️</div>
     <h1>TOPIDI</h1>
-    <p>Et spil for to brødre.</p>
+    <p>Et spil for brødre.</p>
     <button id="btn-login" class="big">
       <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       Log ind med Google
@@ -50,10 +50,23 @@
     <p id="lobby-error" class="error"></p>
     <h3>Åbne rum</h3>
     <ul id="open-rooms"><li class="muted">Ingen åbne rum lige nu.</li></ul>
+    <button id="btn-book" class="big ghost">📖 Bror-bogen</button>
     <div class="row small">
       <button id="btn-edit-profile" class="link">Skift avatar</button>
       <button id="btn-logout" class="link">Log ud</button>
     </div>
+  </section>
+
+  <!-- Bror-bogen: jeres egne steder, ord og spørgsmål -->
+  <section id="screen-book" class="screen card wide" hidden>
+    <h2>📖 Bror-bogen</h2>
+    <p class="small">Alt her deles mellem jer og kommer direkte ind i spillene.</p>
+    <div id="book-tabs" class="tabs"></div>
+    <p id="book-help" class="small muted"></p>
+    <form id="book-form" class="book-form"></form>
+    <p id="book-msg" class="small"></p>
+    <ul id="book-list" class="book-list"></ul>
+    <button id="btn-book-back" class="link">← Tilbage til lobbyen</button>
   </section>
 
   <!-- 4. Rum -->
@@ -62,7 +75,9 @@
       <div>Rum <b id="room-code" class="code"></b></div>
       <button id="btn-copy-link" class="link">🔗 Kopiér invitation</button>
     </div>
+    <div id="voice-bar" class="voice-bar"></div>
     <ul id="room-players" class="players"></ul>
+    <div id="room-3d" class="hub"></div>
     <div id="room-main"></div>
     <div class="row">
       <button id="btn-leave" class="link">Forlad rum</button>
