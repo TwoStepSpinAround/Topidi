@@ -1,7 +1,24 @@
 // Indbygget indhold til spillene. Jeres egne ting fra Bror-bogen blandes ind.
 export const EMNER = ["Mor og fars hus", "Jul hos mor og far", "Vores barndomsværelse", "Far på dansegulvet", "Mor når vi kommer sent hjem", "Den bedste fest vi har haft", "En søndag efter en vild nat i byen", "Pibe på kampdag", "Toche den aften han vinder et valg", "Dinkus næste filmplakat", "Dinku i klipperummet kl. 3 om natten", "Den perfekte bytur for os tre", "En familie-roadtrip", "Mors signaturret", "Brødrenes gruppechat", "Vores første festival", "Pibes ritual før en kamp", "Toches sejrstale", "Køkkenet til en hjemmefest kl. 2", "Vores familie om ti år", "Fars bedste joke", "Den værste frisure nogen af os har haft", "Familiebilen", "Mormors hus", "Vores første ferie i udlandet"];
 
-export const ORD = ["diskokugle", "DJ", "dance-off", "efterfest", "kebab kl. 4", "tømmermænd", "konfetti", "karaoke", "polonaise", "frispark", "maraton", "gym-selfie", "proteinshake", "sixpack", "pokal", "dommer", "rødt kort", "stemmeboks", "valgplakat", "håndtryk", "talerstol", "Folketinget", "pressemøde", "mikrofon", "filmkamera", "klaptræ", "høretelefoner", "klaver", "popcorn", "instruktørstol", "ligning", "pi", "den røde løber", "farvits", "mors lasagne", "familiebilen", "juletræ", "fødselsdagskage", "Pibe", "Toche", "Dinku", "gruppeselfie", "solbriller om natten", "festivaltelt", "taxa hjem"];
+export const ORD = [
+  // Star Wars
+  "Darth Vader", "Yoda", "lyssværd", "Chewbacca", "R2-D2", "C-3PO", "Dødsstjernen", "stormtrooper", "Han Solo",
+  "Prinsesse Leia", "Luke Skywalker", "Millennium Falcon", "X-wing", "jedi", "Baby Yoda", "Jabba the Hutt",
+  "ewok", "Boba Fett", "Obi-Wan Kenobi", "Kylo Ren", "Jeg er din far", "Tatooine",
+  // Ringenes Herre
+  "Gollum", "Ringen", "Gandalf", "Frodo", "hobbit", "Mordor", "Saurons øje", "Legolas", "Gimli", "Aragorn",
+  "ork", "Saruman", "Balrog", "ent", "Dommedagsbjerget", "Du skal ikke passere", "elver", "troldmand",
+  "anden morgenmad", "Sam", "Herredet",
+  // Druk og alkohol
+  "øl", "ølbong", "shots", "beer pong", "tømmermænd", "vinflaske", "champagne", "Jägerbomb", "bartender",
+  "bodega", "fadøl", "drink med paraply", "mojito", "vodka", "skål", "kapsel", "efterfest", "karaoke",
+  "kebab efter byen", "taxa hjem", "Mads Mikkelsen danser", "drukspil", "promille", "flaskeåbner",
+  // Nemme
+  "hus", "kat", "hund", "sol", "bil", "cykel", "æble", "banan", "pizza", "fisk", "træ", "blomst", "stol",
+  "telefon", "ballon", "kage", "sko", "båd", "fly", "regnbue", "snemand", "ur", "briller", "nøgle", "guitar",
+  "fodbold", "is", "måne", "hjerte", "edderkop"
+];
 
 export const SPØRGSMÅL = ["Hvilken sang sætter {n} på for at starte festen?", "Hvor ville {n} tage hen på drømmeferie?", "Hvad er {n}s signatur-dansemove?", "Hvad ville {n} bestille som sit sidste måltid?", "Hvilken bror irriterer {n} mest?", "Hvad er {n}s yndlingsfilm nogensinde?", "Hvad ville {n} gøre med en million?", "Hvem er {n}s største idol?", "Hvad er {n}s livret hos mor og far?", "Hvad er {n} i hemmelighed dårlig til?", "Hvad ville {n}s selvbiografi hedde?", "Hvad er {n}s faste drink i byen?", "Hvad er {n}s bedste minde med sine brødre?", "Hvilket job ville {n} have i et parallelt univers?", "Hvad er {n} mest stolt af i år?", "Hvad ville {n} gøre først som statsminister?", "I hvilken sport ville {n} vinde OL-guld?", "Hvad er {n}s mest spillede sang lige nu?"];
 
