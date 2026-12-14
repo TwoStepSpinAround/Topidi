@@ -8,10 +8,10 @@
 //  åbne siden i to faner.
 // ============================================================
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCCPu70TGk_hAWy06bHgIkvN-jB-z-OmA4",
+  authDomain: "topidi.firebaseapp.com",
+  projectId: "topidi",
+  storageBucket: "topidi.firebasestorage.app",
+  messagingSenderId: "1052317128926",
+  appId: "1:1052317128926:web:60ea5f138508ba12d5ca4f"
 };
