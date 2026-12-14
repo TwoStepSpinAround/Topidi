@@ -187,6 +187,7 @@ function renderRoom() {
   if (!room || room.status === "closed") {
     stopGame();
     $("room-3d").hidden = true;
+    $("game-bar").hidden = true;
     $("room-players").innerHTML = "";
     $("room-main").innerHTML = `<p class="status">Rummet er lukket${room?.closedBy ? ` (${esc(room.closedBy)} gik)` : ""}.</p>
       <button class="big" id="btn-back">Tilbage til lobbyen</button>`;
@@ -202,6 +203,7 @@ function renderRoom() {
   const g = room.game;
   const playing = room.status === "playing" && g && g.phase !== "done";
   $("room-3d").hidden = !!playing;
+  $("game-bar").hidden = !playing;
   if (playing) {
     if (active?.gameId !== g.id) {
       stopGame();
@@ -238,9 +240,11 @@ function renderRoom() {
     const def = GAMES.find(x => x.id === g.type);
     const rows = Object.entries(g.scores || {}).filter(([uid]) => room.players[uid])
       .sort((a, b) => b[1] - a[1]);
-    html += `<h3>${esc(def?.icon || "")} ${esc(def?.name || "Spillet")} er slut!</h3><ol class="ranking">` +
+    if (g.stoppedBy) html += `<p class="status">${esc(def?.icon || "")} Spillet blev stoppet af ${esc(g.stoppedBy)}. Ingen point denne gang.</p>`;
+    else html += `<h3>${esc(def?.icon || "")} ${esc(def?.name || "Spillet")} er slut!</h3><ol class="ranking">` +
       rows.map(([uid, n], i) => `<li>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${avatarHTML(room.players[uid], "sm")}
-        <span class="n">${esc(room.players[uid].name)}</span><b>${n} point</b></li>`).join("") + `</ol>`;
+        <span class="n">${esc(room.players[uid].name)}</span><b>${n} point</b></li>`).join("") + `</ol>
+      <p class="muted small">Alle spil giver lige mange point: vinderen får 100, de andre får point i forhold til vinderen.</p>`;
   }
   if (isHost()) {
     html += `<h3>${g ? "Vælg næste spil" : "Vælg et spil"}</h3><div class="games">` +
@@ -425,13 +429,38 @@ async function finishGame(gameId, scores) {
   if (!isHost()) return;
   await api.transactRoom(roomCode, r => {
     if (r.game?.id !== gameId || r.game.phase === "done") return null;
+    // Alle spil omregnes, så de giver lige mange point: vinderen får 100,
+    // de andre får point i forhold til vinderen (fx halvt så mange spilpoint = 50).
+    const raw = {};
+    for (const [uid, n] of Object.entries(scores || {})) raw[uid] = Math.max(0, +n || 0);
+    const max = Math.max(0, ...Object.values(raw));
     const clean = {};
-    for (const [uid, n] of Object.entries(scores || {})) clean[uid] = Math.max(0, Math.round(+n || 0));
+    for (const [uid, n] of Object.entries(raw)) clean[uid] = max > 0 ? Math.round(100 * n / max) : 0;
     const patch = { status: "lobby", "game.phase": "done", "game.scores": clean };
     for (const [uid, n] of Object.entries(clean)) patch["totals." + uid] = (r.totals?.[uid] || 0) + n;
     return patch;
   }).catch(console.error);
 }
+
+// Alle kan stoppe et spil og gå tilbage til lobbyen. Det kræver to tryk, og ingen får point.
+let stopArmed = 0;
+$("btn-stop-game").onclick = async () => {
+  const b = $("btn-stop-game");
+  if (Date.now() - stopArmed > 3000) {
+    stopArmed = Date.now();
+    b.textContent = "Tryk igen for at stoppe spillet for alle";
+    b.classList.add("armed");
+    setTimeout(() => { if (Date.now() - stopArmed >= 3000) { b.textContent = "← Tilbage til lobbyen"; b.classList.remove("armed"); } }, 3100);
+    return;
+  }
+  stopArmed = 0;
+  b.textContent = "← Tilbage til lobbyen"; b.classList.remove("armed");
+  const gameId = room?.game?.id;
+  await api.transactRoom(roomCode, r => {
+    if (r.game?.id !== gameId || r.game.phase === "done") return null;
+    return { status: "lobby", "game.phase": "done", "game.scores": {}, "game.stoppedBy": profile.name };
+  }).catch(console.error);
+};
 
 // Gemmer mine point fra et færdigt spil på min bruger (kun én gang, og ikke for gæster).
 async function countMyPoints(g) {
@@ -443,7 +472,18 @@ async function countMyPoints(g) {
   catch (e) { console.error(e); localStorage.removeItem(key); }
 }
 
-$("btn-leave").onclick = async () => {
+// At forlade rummet kræver en bekræftelse, så man ikke ryger ud ved et uheld.
+$("btn-leave").onclick = () => {
+  $("leave-text").textContent = isHost()
+    ? "Du er host. Hvis du går, lukker rummet for alle. Vil du det?"
+    : "Vil du forlade rummet helt? Du kan komme ind igen med koden.";
+  $("leave-confirm").hidden = false;
+  $("btn-leave").hidden = true;
+};
+const hideLeave = () => { $("leave-confirm").hidden = true; $("btn-leave").hidden = false; };
+$("btn-stay").onclick = hideLeave;
+$("btn-leave-yes").onclick = async () => {
+  hideLeave();
   if (room && room.status !== "closed") {
     const fields = isHost() ? { status: "closed", closedBy: profile.name } : { ["players." + user.uid + ".left"]: true };
     await api.setFields(roomCode, fields).catch(console.error);

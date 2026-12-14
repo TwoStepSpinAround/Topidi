@@ -42,7 +42,7 @@ export function makeGame(def) {
     setup(el, ctx) {
       let g = null, key = "", ui = {}, busy = false, busyStep = -1;
       el.innerHTML = `<div class="fg"><div class="fg-top"><span class="fg-round"></span><div class="fg-timer"><b></b><span><i></i></span></div></div>
-        <div class="fg-body"></div><div class="fg-scores"></div>${ctx.isHost ? `<div class="row small"><button class="link fg-skip">Spring videre</button><button class="link fg-end">Afslut spillet</button></div>` : ""}</div>`;
+        <div class="fg-body"></div><div class="fg-scores"></div>${ctx.isHost ? `<div class="row small"><button class="link fg-skip">Spring videre</button></div>` : ""}</div>`;
       const body = el.querySelector(".fg-body"), round = el.querySelector(".fg-round"), scores = el.querySelector(".fg-scores"),
             timer = el.querySelector(".fg-timer"), tnum = timer.querySelector("b"), tbar = timer.querySelector("i");
 
@@ -81,7 +81,6 @@ export function makeGame(def) {
       if (ctx.isHost) {
         ctx.transact(fresh => fresh.phase ? null : { sc: {}, ...def.start(fresh, C(fresh)) });
         el.querySelector(".fg-skip").onclick = () => advance(true);
-        el.querySelector(".fg-end").onclick = () => { if (g) ctx.finish(g.sc || {}); };
       }
 
       const loop = setInterval(() => {

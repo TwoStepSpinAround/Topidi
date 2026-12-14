@@ -14,7 +14,7 @@ function voteGame(arena) {
     id: arena ? "arena" : "parlament",
     name: arena ? "Pibes Arena" : "Toches Parlament",
     icon: arena ? "🏆" : "🏛️",
-    description: arena ? "Udfordringer i stemmechatten: rap, valgtaler, armbøjninger. Vinderen af afstemningen får 3 point."
+    description: arena ? "Udfordringer i stemmechatten: rap, valgtaler, armbøjninger. I stemmer om, hvem der vandt."
                        : "Hvem er mest tilbøjelig til… og hvad vil I hellere? Brødrene stemmer, Parlamentet bestemmer.",
     minPlayers: 2,
 

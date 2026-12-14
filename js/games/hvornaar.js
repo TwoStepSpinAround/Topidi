@@ -1,7 +1,6 @@
 // Spil 2: "Hvornår blev det skrevet?"
-// Spillet viser en besked fra gruppechatten, og alle gætter måneden på en tidslinje.
-// Point: rigtig måned 200, én måned fra 150, to fra 100, tre fra 50, ellers 0.
-// Plus op til 30 for at være hurtig, hvis man er højst tre måneder fra.
+// Spillet viser en besked fra gruppechatten, og alle vælger mellem fire datoer (mindst 4 måneder fra hinanden).
+// Point: rigtig dato 200, plus op til 30 for at være hurtig. Forkert giver 0.
 //
 // Hosten styrer spillet (timer, afsløring, næste runde). De andre skriver kun deres eget gæt.
 // Tilstand i room.game: phase ("setup" | "question" | "reveal" | "final"), settings, queue,
@@ -30,11 +29,20 @@ export const RANGE = { first: FIRST, last: LAST };
 export const monthLabel = (i, long = false) => `${(long ? MONTH_NAMES : MONTHS)[i % 12]} ${Math.floor(i / 12)}`;
 
 export function scoreFor(msg, answer) {
-  if (!answer) return 0;
-  const off = Math.abs(answer.month - monthIndex(msg.date));
-  if (off > 3) return 0;
+  if (!answer || answer.month !== monthIndex(msg.date)) return 0;
   const speed = Math.max(0, 1 - (answer.ms || 0) / (SECONDS * 1000));
-  return 200 - off * 50 + Math.round(SPEED_BONUS * speed);
+  return 200 + Math.round(SPEED_BONUS * speed);
+}
+
+// Fire svarmuligheder: den rigtige måned og tre forkerte, mindst 4 måneder fra hinanden, sorteret efter tid.
+export function optionsFor(right) {
+  const opts = [right];
+  for (let tries = 0; opts.length < 4 && tries < 500; tries++) {
+    const m = FIRST + Math.floor(Math.random() * (LAST - FIRST + 1));
+    if (opts.every(o => Math.abs(o - m) >= 4)) opts.push(m);
+  }
+  for (let k = 1; opts.length < 4; k++) { const m = right + k * 5; if (!opts.includes(m)) opts.push(m); }
+  return opts.sort((a, b) => a - b);
 }
 
 const CSS = `
@@ -51,6 +59,8 @@ const CSS = `
 .hvn .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin:6px 0}
 .hvn .bar i{display:block;height:100%;background:#ffe14d;transition:width .25s linear}
 .hvn .hvn-pick{margin:14px 0}
+.hvn .hvn-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hvn .hvn-opts button{font-size:1.1rem;padding:16px 10px;text-transform:capitalize}
 .hvn .hvn-pick .val{font-size:1.6rem;font-weight:900;margin-bottom:6px;text-transform:capitalize}
 .hvn input[type=range]{width:100%;padding:0;accent-color:#ffe14d;height:34px;background:none}
 .hvn .ends{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}
@@ -75,7 +85,7 @@ export default {
   id: "hvornaar",
   name: "Hvornår blev det skrevet?",
   icon: "📅",
-  description: "Gæt hvilken måned beskeden blev skrevet i gruppechatten.",
+  description: "Hvornår blev beskeden skrevet i gruppechatten? Vælg mellem fire datoer.",
   minPlayers: 1,
 
   setup(container, ctx) {
@@ -127,12 +137,13 @@ export default {
         await ctx.transact(g => {
           if (g.phase !== "reveal") return null;
           if (g.round + 1 >= g.queue.length) return { phase: "final" };
-          return newRound(g.round + 1);
+          return newRound(g.round + 1, g.queue);
         });
       } finally { busy = false; }
     }
-    function newRound(round) {
-      return { phase: "question", round, roundId: Math.random().toString(36).slice(2, 9), answers: {}, gained: {}, deadline: Date.now() + (SECONDS + 1) * 1000 };
+    function newRound(round, queue) {
+      const m = DATA.messages.find(x => x.n === queue[round]);
+      return { phase: "question", round, opts: optionsFor(monthIndex(m.date)), roundId: Math.random().toString(36).slice(2, 9), answers: {}, gained: {}, deadline: Date.now() + (SECONDS + 1) * 1000 };
     }
     async function startGame() {
       let used = [];
@@ -143,7 +154,7 @@ export default {
       const all = [...new Set([...used, ...queue])];
       localStorage.setItem(USED_KEY, JSON.stringify(all.length >= DATA.messages.length ? [] : all));
       busy = true;
-      try { await ctx.update({ settings: { ...draft }, queue, points: {}, ...newRound(0) }); }
+      try { await ctx.update({ settings: { ...draft }, queue, points: {}, ...newRound(0, queue) }); }
       finally { busy = false; }
     }
 
@@ -171,7 +182,7 @@ export default {
     function setupHTML() {
       const opt = (key, val, label) => `<button data-set="${key}" data-val="${val}" class="${String(draft[key]) === String(val) ? "on" : ""}">${label}</button>`;
       return `<h2>📅 Hvornår blev det skrevet?</h2>
-        <p class="sub">Beskeder fra gruppechatten mellem ${monthLabel(FIRST, true)} og ${monthLabel(LAST, true)}. Gæt måneden. Jo tættere, jo flere point.</p>
+        <p class="sub">Beskeder fra gruppechatten mellem ${monthLabel(FIRST, true)} og ${monthLabel(LAST, true)}. Vælg den rigtige af fire datoer. Jo hurtigere, jo flere point.</p>
         <p class="label">Antal beskeder</p>
         <div class="opts">${opt("rounds", 5, "5")}${opt("rounds", 10, "10")}${opt("rounds", 20, "20")}${opt("rounds", 30, "30")}</div>
         <p class="label">Vis hvem der skrev beskeden</p>
@@ -210,15 +221,13 @@ export default {
       if (revealed) {
         const got = game.gained?.[ctx.me];
         middle = `<h2>${esc(m.date)}</h2>${m.note ? `<p class="note">${esc(m.note)}</p>` : ""}
-          ${ctx.me in ps ? `<p class="note">${got ? `🎉 +${got} point` : (mine ? "❌ For langt fra" : "⏰ Du nåede ikke at gætte")}</p>` : ""}
+          ${ctx.me in ps ? `<p class="note">${got ? `🎉 +${got} point` : (mine ? "❌ Forkert" : "⏰ Du nåede ikke at gætte")}</p>` : ""}
           ${timeline(m)}<div style="height:16px"></div>`;
       } else if (mine) {
         middle = `<p class="note">Du gættede ${esc(monthLabel(mine.month, true))}. Venter på de andre…</p>`;
       } else {
-        middle = `<div class="hvn-pick"><div class="val" id="hvn-val">${esc(monthLabel(slider, true))}</div>
-          <input type="range" id="hvn-range" min="${FIRST}" max="${LAST}" step="1" value="${slider}">
-          <div class="ends"><span>${monthLabel(FIRST)}</span><span>${monthLabel(LAST)}</span></div>
-          <button class="big" data-act="lock">🔒 Lås gæt</button></div>`;
+        middle = `<div class="hvn-pick"><p class="note">Hvornår blev det skrevet?</p><div class="opts hvn-opts">${(game.opts || []).map(o =>
+          `<button data-act="pick" data-m="${o}">${esc(monthLabel(o, true))}</button>`).join("")}</div></div>`;
       }
       return `<div class="meta"><span>Besked ${game.round + 1} af ${game.queue.length}</span><span>Hvornår?</span></div>
         <div class="bar"><i id="hvn-bar" style="width:${revealed ? 0 : 100}%"></i></div>
@@ -269,10 +278,11 @@ export default {
         b.disabled = true; await next().catch(console.error);
       } else if (b.dataset.act === "finish" && ctx.isHost) {
         b.disabled = true; ctx.finish({ ...(game.points || {}) });
-      } else if (b.dataset.act === "lock" && game?.phase === "question") {
-        b.disabled = true;
+      } else if (b.dataset.act === "pick" && game?.phase === "question") {
+        root.querySelectorAll("[data-act=pick]").forEach(x => x.disabled = true);
+        b.classList.add("on");
         const ms = Date.now() - roundStartLocal;
-        await ctx.update({ ["answers." + ctx.me]: { month: slider, ms, r: game.roundId } }).catch(console.error);
+        await ctx.update({ ["answers." + ctx.me]: { month: +b.dataset.m, ms, r: game.roundId } }).catch(console.error);
       }
     });
 

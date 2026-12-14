@@ -77,10 +77,16 @@
     </div>
     <div id="voice-bar" class="voice-bar"></div>
     <ul id="room-players" class="players"></ul>
+    <div id="game-bar" class="game-bar" hidden><button id="btn-stop-game">← Tilbage til lobbyen</button></div>
     <div id="room-3d" class="hub"></div>
     <div id="room-main"></div>
-    <div class="row">
-      <button id="btn-leave" class="link">Forlad rum</button>
+    <div class="leave-zone">
+      <button id="btn-leave" class="link small">Forlad rummet helt…</button>
+      <div id="leave-confirm" class="leave-confirm" hidden>
+        <p id="leave-text">Vil du forlade rummet?</p>
+        <button id="btn-stay" class="big">Nej, bliv her</button>
+        <button id="btn-leave-yes" class="danger">Ja, forlad rummet</button>
+      </div>
     </div>
   </section>
 </main>

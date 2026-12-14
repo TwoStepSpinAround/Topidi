@@ -12,7 +12,6 @@ import atlas from "./atlas.js";
 import tegn from "./tegn.js";
 import varmStol from "./varm-stol.js";
 import { parlament, arena } from "./afstemning.js";
-import klikKamp from "./klik-kamp.js";
 
 export const GAMES = [
   hvemSkrevDet,
@@ -23,5 +22,4 @@ export const GAMES = [
   varmStol,
   parlament,
   arena,
-  klikKamp,
 ];

@@ -17,14 +17,16 @@ Spil her: https://twostepspinaround.github.io/Topidi/
 - **Bror-bogen** (i lobbyen): jeres egne steder, 10-sekunders-emner, tegneord, spørgsmål, "mest tilbøjelig til" og arena-udfordringer. Blandes ind i spillene.
 
 ## Spil
-Hvem skrev det? · Hvornår blev det skrevet? · 10 sekunder · Bror-atlasset · Dinkus Studie (tegn og gæt) · Den varme stol · Toches Parlament · Pibes Arena · Klik-kamp
+Hvem skrev det? · Hvornår blev det skrevet? · 10 sekunder · Bror-atlasset · Dinkus Studie (tegn og gæt) · Den varme stol · Toches Parlament · Pibes Arena
+
+Alle spil giver lige mange point: vinderen af et spil får 100, de andre får point i forhold til vinderen.
+"← Tilbage til lobbyen" stopper spillet for alle (to tryk, ingen point). "Forlad rummet helt" kræver en bekræftelse.
 
 ## Filer
 - `index.html`, `css/style.css`: siden og udseendet
 - `js/app.js`: login, avatar, lobby, rum og point
 - `js/games/index.js`: listen over spil
 - `js/games/hvem-skrev-det.js`: "Hvem skrev det?"
-- `js/games/klik-kamp.js`: et lille test-spil
 - `js/games/faset.js`: fælles motor til spil i runder og faser (bruges af de nye spil)
 - `js/games/indhold.js`: indbyggede emner, ord, spørgsmål, steder og udfordringer
 - `js/games/ti-sekunder.js`, `atlas.js`, `tegn.js`, `varm-stol.js`, `afstemning.js`: de nye spil
