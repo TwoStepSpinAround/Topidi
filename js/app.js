@@ -3,7 +3,6 @@ import { createDemoBackend } from "./backend-demo.js";
 import { GAMES } from "./games/index.js";
 import { createNet } from "./net.js";
 import { createRoom3D } from "./rum3d.js";
-import { makeMap } from "./kort.js";
 
 const AVATARS = ["🦊","🐻","🐼","🦁","🐯","🐸","🐵","🦄","🐲","🦖","🐙","🦈","🐺","🐧","🦅","🤖","👽","👻","🥷","🧙‍♂️","🤠","😎","🧛‍♂️","💀"];
 const COLORS = ["#ff5d5d","#ffb83d","#ffe14d","#4cd97b","#3db8ff","#8a6bff","#ff6bd5","#f2f2f2"];
@@ -346,13 +345,11 @@ document.addEventListener("keydown", e => {
 
 // ---------- Bror-bogen ----------
 const BOOKTYPES = [
-  { k: "place", label: "Steder", help: "Steder der betyder noget for jer. Bror-atlasset blander dem ind, og pointene er strengere på jeres egne steder." },
   { k: "prompt", label: "10-sekunders-emner", help: "Ting at beskrive i \"10 sekunder\", fx \"Mormors køkken\" eller \"Dinkus første kortfilm\"." },
   { k: "word", label: "Tegneord", help: "Ord til Dinkus Studie. Kælenavne, inside jokes, personer og steder virker alle." },
   { k: "question", label: "Varm-stol-spørgsmål", help: "Skriv {n} hvor brorens navn skal stå, eller vælg hvem spørgsmålet handler om." },
-  { k: "mlt", label: "Mest tilbøjelig til", help: "Afslut sætningen \"Hvem er mest tilbøjelig til at …\"." },
-  { k: "duel", label: "Arena-udfordringer", help: "Udfordringer til Arenaen. De andre stemmer om vinderen." }];
-let book = [], unsubBook = null, bookTab = "place", bookPin = null, bookMap = null;
+  { k: "mlt", label: "Mest tilbøjelig til", help: "Afslut sætningen \"Hvem er mest tilbøjelig til at …\"." }];
+let book = [], unsubBook = null, bookTab = "prompt";
 function watchBook() {
   if (unsubBook || !api.watchBook) return;
   unsubBook = api.watchBook(list => {
@@ -367,27 +364,15 @@ function openBook() {
   const ty = BOOKTYPES.find(t => t.k === bookTab);
   $("book-help").textContent = ty.help;
   $("book-msg").textContent = "";
-  bookPin = null; bookMap = null;
-  const f = $("book-form");
-  if (bookTab === "place") {
-    f.innerHTML = `<input id="bk-n" maxlength="80" placeholder="Stedets navn, fx Mormors sommerhus">
-      <input id="bk-c" maxlength="160" placeholder="Ledetråden de andre ser, fx Hvor Toche brækkede armen i 2009">
-      <div class="map" id="bk-map"></div><p class="small muted" id="bk-pin">Klik på kortet for at sætte det præcise sted. Zoom tæt ind.</p>
-      <button class="big">Tilføj til bogen</button>`;
-    makeMap($("bk-map"), { onPick: p => { bookPin = p; bookMap?.set([{ ...p, c: "#ff3d8b" }]); $("bk-pin").textContent = `Sted sat: ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}. Klik igen for at flytte det.`; } })
-      .then(m => { bookMap = m; });
-  } else {
-    const ph = { prompt: "fx Fars have en søndag", word: "fx Toches valgkrus", question: "fx Hvad er {n}s værste vane?", mlt: "fx falde i søvn til efterfesten", duel: "fx Bedste målfejring med en pude" }[bookTab];
-    const players = Object.values(room?.players || {}).filter(p => !p.left);
-    f.innerHTML = `<input id="bk-t" maxlength="200" placeholder="${esc(ph)}">${bookTab === "question" ? `<p class="small muted">Spørgsmålet kan bruges om alle brødre.</p>` : ""}
-      <button class="big">Tilføj til bogen</button>`;
-  }
+  const ph = { prompt: "fx Fars have en søndag", word: "fx Toches valgkrus", question: "fx Hvad er {n}s værste vane?", mlt: "fx falde i søvn til efterfesten" }[bookTab];
+  $("book-form").innerHTML = `<input id="bk-t" maxlength="200" placeholder="${esc(ph)}">${bookTab === "question" ? `<p class="small muted">Spørgsmålet kan bruges om alle brødre.</p>` : ""}
+    <button class="big">Tilføj til bogen</button>`;
   renderBookList();
 }
 function renderBookList() {
   const items = book.filter(b => b.k === bookTab).sort((a, b) => (b.at || 0) - (a.at || 0));
-  $("book-list").innerHTML = items.length ? items.map(b => `<li><div><b>${esc(b.k === "place" ? b.n : b.t)}</b>
-      <small>${b.k === "place" ? esc(b.clue) + " · " : ""}tilføjet af ${esc(b.byName || "?")}</small></div>
+  $("book-list").innerHTML = items.length ? items.map(b => `<li><div><b>${esc(b.t)}</b>
+      <small>tilføjet af ${esc(b.byName || "?")}</small></div>
       <button class="link" data-del="${esc(b.id)}">Fjern</button></li>`).join("")
     : `<li class="muted">Ingen endnu. Spillene bruger de indbyggede, indtil I tilføjer jeres egne.</li>`;
 }
@@ -399,24 +384,14 @@ $("book-list").onclick = async e => {
 };
 $("book-form").onsubmit = async e => {
   e.preventDefault();
-  let item;
-  if (bookTab === "place") {
-    const n = $("bk-n").value.trim(), c = $("bk-c").value.trim();
-    if (!n || !c) { $("book-msg").textContent = "Skriv et navn og en ledetråd."; return; }
-    if (!bookPin) { $("book-msg").textContent = "Klik på kortet for at sætte stedet."; return; }
-    item = { k: "place", n: n.slice(0, 80), clue: c.slice(0, 160), lat: +bookPin.lat.toFixed(5), lng: +bookPin.lng.toFixed(5) };
-  } else {
-    const t = $("bk-t").value.trim();
-    if (!t) { $("book-msg").textContent = "Skriv noget først."; return; }
-    item = { k: bookTab, t: t.slice(0, 200) };
-  }
-  Object.assign(item, { by: user.uid, byName: profile.name, at: Date.now() });
+  const t = $("bk-t").value.trim();
+  if (!t) { $("book-msg").textContent = "Skriv noget først."; return; }
+  const item = { k: bookTab, t: t.slice(0, 200), by: user.uid, byName: profile.name, at: Date.now() };
   $("book-msg").textContent = "Gemmer…";
   try {
     await api.addBook(item);
     $("book-msg").textContent = "Tilføjet!";
-    if (bookTab === "place") { $("bk-n").value = ""; $("bk-c").value = ""; bookPin = null; bookMap?.set([]); }
-    else $("bk-t").value = "";
+    $("bk-t").value = "";
   } catch (err) {
     console.error(err);
     $("book-msg").textContent = "Kunne ikke gemme: " + (err.code || err.message) + (err.code === "permission-denied" ? " (husk at opdatere reglerne i Firebase)" : "");
