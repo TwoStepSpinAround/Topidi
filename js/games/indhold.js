@@ -1,5 +1,5 @@
 // Indbygget indhold til spillene. Jeres egne ting fra Bror-bogen blandes ind.
-export const EMNER = ["Mor og Papas hus", "Jul hos mor og Papa", "Vores barndomsværelse", "Papa på dansegulvet", "Mor når vi kommer sent hjem", "Den bedste fest vi har haft", "En søndag efter en vild nat i byen", "Pibe på kampdag", "Toche den aften han vinder et valg", "Dinkus næste filmplakat", "Dinku i klipperummet kl. 3 om natten", "Den perfekte bytur for os tre", "En familie-roadtrip", "Mors signaturret", "Brødrenes gruppechat", "Vores første festival", "Pibes ritual før en kamp", "Toches sejrstale", "Køkkenet til en hjemmefest kl. 2", "Vores familie om ti år", "Papas bedste joke", "Den værste frisure nogen af os har haft", "Familiebilen", "Mormors hus", "Vores første ferie i udlandet"];
+export const EMNER = ["Mor og Papas hus", "Jul hos mor og Papa", "Vores barndomsværelse", "Papa på dansegulvet", "Den bedste fest vi har haft", "En søndag efter en vild nat i byen", "Pibe på kampdag", "Den perfekte bytur for os tre", "En familie-roadtrip", "Mors signaturret", "Brødrenes gruppechat", "Pibes ritual før en kamp", "Toches sejrstale","Vores familie om ti år", "Papas bedste joke", "Den værste frisure nogen af os har haft", "Familiebilen", "Mormors hus", "Vores første ferie i udlandet"];
 
 export const ORD = [
   // Star Wars
