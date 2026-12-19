@@ -1,6 +1,6 @@
 // Spil 1: "Skrevet i sten"
 // Spillet viser en besked fra gruppechatten, og alle gætter hvem der skrev den.
-// Point: rigtigt svar giver 100 (let), 150 (mellem) eller 200 (svær) + op til 50 for at være hurtig.
+// Point: rigtigt svar giver 100 (let), 125 (mellem) eller 150 (svær) + op til 50 for at være hurtig.
 //
 // Hosten styrer spillet (timer, afsløring, næste runde). De andre skriver kun deres eget svar.
 // Tilstand i room.game: phase ("setup" | "question" | "reveal" | "final"), settings, queue,
@@ -9,7 +9,7 @@ import DATA from "./hvem-skrev-det-data.js";
 
 const SECONDS = 20;          // tid til at svare
 const REVEAL_SECONDS = 7;    // tid facit vises før næste runde
-const BASE = { Let: 100, Mellem: 150, Svær: 200, Mønster: 150 };
+const BASE = { Let: 100, Mellem: 125, Svær: 150, Mønster: 125 };
 const SPEED_BONUS = 50;
 const USED_KEY = "topidi-hsd-used";
 

@@ -2,6 +2,8 @@
 import { makeGame, ph, shuffle, esc, clip, addSc, chip } from "./faset.js";
 import { SPØRGSMÅL } from "./indhold.js";
 
+const POINT = 150;   // for et godkendt gæt
+
 function pick(g, c, hs) {
   const used = new Set(g.used || []);
   const mine = c.book.filter(b => b.k === "question" && typeof b.t === "string" && (!b.about || b.about === "any" || b.about === hs)).map(b => b.t);
@@ -41,7 +43,7 @@ export default makeGame({
       const v = c.val(g.hs);
       const ok = [...new Set(Array.isArray(v) ? v : [])].filter(u => u !== g.hs && g.ga.some(x => x.u === u));
       const sc = { ...(g.sc || {}) };
-      ok.forEach(u => addSc(sc, u, 2));
+      ok.forEach(u => addSc(sc, u, POINT));
       return ph(g, "reveal", 12, { ok, sc });
     }
     if (g.round >= g.rounds) return "END";
@@ -63,7 +65,7 @@ export default makeGame({
       return card + `<p class="kick">${hn} dømmer jeres gæt…</p><div class="fg-cards">${g.ga.map(x => `<div class="fg-ans"><p>${esc(x.t)}</p>${chip(c.p(x.u))}</div>`).join("")}</div>`;
     }
     return card + `<p class="kick">${hn} svarede faktisk</p><h2 class="big">${esc(g.real || "Ingenting. Mistænkeligt.")}</h2>
-      <div class="fg-cards">${(g.ga || []).map(x => `<div class="fg-ans"><p>${esc(x.t)}</p><div>${chip(c.p(x.u))} ${(g.ok || []).includes(x.u) ? `<b class="ok">✓ +2</b>` : `<b class="no">✗</b>`}</div></div>`).join("")}</div>`;
+      <div class="fg-cards">${(g.ga || []).map(x => `<div class="fg-ans"><p>${esc(x.t)}</p><div>${chip(c.p(x.u))} ${(g.ok || []).includes(x.u) ? `<b class="ok">✓ +${POINT}</b>` : `<b class="no">✗</b>`}</div></div>`).join("")}</div>`;
   },
 
   bind(el, g, c) {

@@ -19,7 +19,8 @@ Spil her: https://twostepspinaround.github.io/Topidi/
 ## Spil
 Skrevet i sten · Minder · Bølgelængde · Imposter (mindst 3) · Filmaften · Scribble (tegn og gæt) · Tankelæser · Who's most likely to…
 
-Alle spil giver lige mange point: vinderen af et spil får 100, de andre får point i forhold til vinderen.
+Inde i spillene giver en god runde omkring 100-200 point.
+Når spillet er slut, lægges spilpointene direkte til den samlede stilling. Spil med mange runder giver derfor flere point.
 "← Tilbage til lobbyen" stopper spillet for alle (to tryk, ingen point). "Forlad rummet helt" kræver en bekræftelse.
 
 ## Filer

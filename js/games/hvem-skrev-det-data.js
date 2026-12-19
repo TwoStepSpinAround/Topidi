@@ -1908,7 +1908,7 @@ export default {
    ],
    "author": "Dinku",
    "date": "24. nov. 2025",
-   "note": "Han mente “too far”, men det lignede en besked til far"
+   "note": "Han mente “too far”, men det lignede en besked til Papa"
   },
   {
    "n": 188,

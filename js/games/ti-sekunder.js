@@ -3,13 +3,17 @@ import { makeGame, ph, shuffle, esc, clip, pool, addSc, chip } from "./faset.js"
 import { EMNER } from "./indhold.js";
 
 const SEK = 10;
+// Point per runde, delt ud på svarene, så det giver det samme uanset hvor mange I er:
+// alle gæt rigtige = 140, snyd alle de andre = 60.
+const rigtigPoint = (ans, u) => Math.round(140 / Math.max(1, ans.filter(a => a.au !== u).length));
+const snydPoint = guessers => Math.round(60 / Math.max(1, guessers));
 const write = (g, extra) => ph(g, "write", SEK, { endsAt: Date.now() + SEK * 1000 + 1500, ...extra });
 
 export default makeGame({
   id: "ti-sekunder",
   name: "Minder",
   icon: "🏠",
-  description: "Beskriv fx \"Mor og fars hus\" på 10 sekunder. Gæt så, hvem der skrev hvad.",
+  description: "Beskriv fx \"Mor og Papas hus\" på 10 sekunder. Gæt så, hvem der skrev hvad.",
   minPlayers: 2,
 
   start(g, c) {
@@ -25,17 +29,17 @@ export default makeGame({
       return ph(g, "guess", 45, { ans });
     }
     if (g.phase === "guess") {
-      const sc = { ...(g.sc || {}) }, gs = c.subs();
+      const sc = { ...(g.sc || {}) }, gs = c.subs(), snyd = snydPoint(c.ids.length - 1);
       const ans = g.ans.map(a => {
         const out = { ...a, gs: {} };
         for (const [u, m] of Object.entries(gs)) {
           if (u === a.au || !m || typeof m[a.k] !== "string") continue;
           out.gs[u] = m[a.k];
-          if (m[a.k] === a.au) addSc(sc, u, 2); else addSc(sc, a.au, 1);
+          if (m[a.k] === a.au) addSc(sc, u, rigtigPoint(g.ans, u)); else addSc(sc, a.au, snyd);
         }
         return out;
       });
-      return ph(g, "reveal", 14, { ans, sc });
+      return ph(g, "reveal", 14, { ans, sc, snyd });
     }
     if (g.round >= g.rounds) return "END";
     return write(g, { round: g.round + 1, q: g.qs[g.round], ans: null });
@@ -59,8 +63,8 @@ export default makeGame({
     if (!g.ans?.length) return `<h2 class="big">Ingen nåede at skrive noget. Hurtigere næste gang!</h2>`;
     return `<p class="kick">“${esc(g.q)}”</p><div class="fg-cards">${g.ans.map(a => `<div class="fg-ans"><p>${esc(a.t)}</p>
       <div class="small">Skrevet af ${chip(c.p(a.au))}</div>
-      ${a.gs ? `<div class="small">${Object.entries(a.gs).map(([u, gu]) => `${esc(c.name(u))} gættede ${esc(c.name(gu))} ${gu === a.au ? `<b class="ok">✓ +2</b>` : `<b class="no">✗</b>`}`).join(" · ") || `<span class="muted">Ingen gæt</span>`}</div>` : ""}</div>`).join("")}</div>
-      <p class="muted small">Rigtigt gæt: +2. Hver bror du snyder: +1.</p>`;
+      ${a.gs ? `<div class="small">${Object.entries(a.gs).map(([u, gu]) => `${esc(c.name(u))} gættede ${esc(c.name(gu))} ${gu === a.au ? `<b class="ok">✓ +${rigtigPoint(g.ans, u)}</b>` : `<b class="no">✗</b>`}`).join(" · ") || `<span class="muted">Ingen gæt</span>`}</div>` : ""}</div>`).join("")}</div>
+      ${g.ans.some(a => a.gs) ? `<p class="muted small">Alle gæt rigtige giver 140 i alt. Hver bror du snyder: +${g.snyd}.</p>` : ""}`;
   },
 
   bind(el, g, c) {

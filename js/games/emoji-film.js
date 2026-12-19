@@ -38,6 +38,10 @@ export function rightTitle(guess, film) {
 // "_ _ _ _   _ _" ud fra titlen
 const skeleton = t => main(t).split(" ").map(w => [...w].map(ch => /[\p{L}\p{N}]/u.test(ch) ? "_" : ch).join(" ")).join("   ");
 
+// Point: den første der gætter filmen får 200, de andre 150.
+// Den der valgte filmen får 100 + op til 50, alt efter hvor mange der gættede den.
+const gætPoint = i => i === 0 ? 200 : 150;
+
 function round(g, r) {
   const ch = g.order[(r - 1) % g.order.length];
   const opts = g.films.slice((r - 1) * 3, (r - 1) * 3 + 3);
@@ -72,9 +76,11 @@ export default makeGame({
     if (g.phase === "guess") {
       const got = Object.entries(c.subs()).filter(([u, v]) => u !== g.ch && isNum(v)).sort((a, b) => a[1] - b[1]).map(([u]) => u);
       const sc = { ...(g.sc || {}) };
-      got.forEach((u, i) => addSc(sc, u, i === 0 ? 3 : 2));
-      addSc(sc, g.ch, got.length);
-      return ph(g, "reveal", 10, { got, sc });
+      got.forEach((u, i) => addSc(sc, u, gætPoint(i)));
+      const guessers = Math.max(1, got.length, c.ids.filter(u => u !== g.ch).length);
+      const giver = got.length ? 100 + Math.round(50 * got.length / guessers) : 0;
+      addSc(sc, g.ch, giver);
+      return ph(g, "reveal", 10, { got, giver, sc });
     }
     if (g.round >= g.rounds) return "END";
     return round(g, g.round + 1);
@@ -106,8 +112,8 @@ export default makeGame({
     if (!g.film) return `<h2 class="big">${cn} nåede ikke at vælge en film. Ingen point.</h2>`;
     const got = g.got || [];
     return `${emo}<div class="qcard"><p class="kick">Filmen var</p><h2>${esc(main(g.film))}</h2></div>
-      <div class="fg-cards">${got.map((u, i) => `<div class="fg-ans"><p>${chip(c.p(u))}</p><b class="ok">+${i === 0 ? 3 : 2}</b></div>`).join("") || `<p class="muted">Ingen gættede den.</p>`}</div>
-      <p class="kick">${cn} får +${got.length}</p>`;
+      <div class="fg-cards">${got.map((u, i) => `<div class="fg-ans"><p>${chip(c.p(u))}</p><b class="ok">+${gætPoint(i)}</b></div>`).join("") || `<p class="muted">Ingen gættede den.</p>`}</div>
+      <p class="kick">${cn} får +${g.giver || 0}</p>`;
   },
 
   bind(el, g, c) {

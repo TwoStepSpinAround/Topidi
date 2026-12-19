@@ -53,12 +53,15 @@ export default makeGame({
     }
     if (g.phase === "draw") {
       const sc = { ...(g.sc || {}) };
+      // Gættere får 100 + op til 100 for fart. Tegneren får 100 + op til 50, alt efter hvor mange der gættede det.
+      let n = 0;
       for (const [u, t] of Object.entries(g.got || {})) {
         if (u === g.dr || !c.P[u]) continue;
         const left = Math.max(0, g.endsAt - t) / (g.dur * 1000);
-        addSc(sc, u, 50 + Math.round(100 * Math.min(1, left)));
-        addSc(sc, g.dr, 25);
+        addSc(sc, u, 100 + Math.round(100 * Math.min(1, left)));
+        n++;
       }
+      if (n) addSc(sc, g.dr, 100 + Math.round(50 * n / c.ids.filter(u => u !== g.dr).length));
       return ph(g, "reveal", 7, { sc });
     }
     if (g.round >= g.rounds) return "END";

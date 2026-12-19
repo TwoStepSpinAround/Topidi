@@ -2,6 +2,8 @@
 import { makeGame, ph, shuffle, esc, clip, pool, addSc, chip } from "./faset.js";
 import { TILBØJELIG, HELLERE } from "./indhold.js";
 
+const POINT = 100;   // til den, der får flest stemmer, eller til alle i flertallet
+
 const next = (g, r) => ph(g, "vote", 25, { round: r, card: g.cards[(r - 1) % g.cards.length], top: null, votes: null });
 
 export default makeGame({
@@ -26,8 +28,8 @@ export default makeGame({
       const max = Math.max(0, ...Object.values(t));
       const top = Object.keys(t).filter(k => t[k] === max && max > 0);
       const sc = { ...(g.sc || {}) };
-      if (g.card.ty === "mlt") top.forEach(u => addSc(sc, u, 1));
-      if (g.card.ty === "wyr" && top.length === 1) Object.entries(v).forEach(([u, x]) => { if (x === top[0]) addSc(sc, u, 1); });
+      if (g.card.ty === "mlt") top.forEach(u => addSc(sc, u, POINT));
+      if (g.card.ty === "wyr" && top.length === 1) Object.entries(v).forEach(([u, x]) => { if (x === top[0]) addSc(sc, u, POINT); });
       return ph(g, "reveal", 11, { votes: v, top, sc });
     }
     if (g.round >= g.rounds) return "END";

@@ -3,20 +3,20 @@
 import { makeGame, ph, shuffle, esc, clip, addSc, chip, isNum } from "./faset.js";
 import { SKALAER } from "./indhold.js";
 
-// point efter afstand (skalaen går fra 0 til 100)
-const ZONES = [[4, 4], [10, 3], [18, 2], [28, 1]];
+// [afstand, point, farvezone] (skalaen går fra 0 til 100)
+const ZONES = [[4, 200, 4], [10, 150, 3], [18, 100, 2], [28, 50, 1]];
 const pts = d => (ZONES.find(([w]) => d <= w) || [0, 0])[1];
 
 function round(g, r) {
   const cg = g.order[(r - 1) % g.order.length];
-  const sk = g.decks[(r - 1) % g.decks.length];
+  const { a, b } = g.decks[(r - 1) % g.decks.length], sk = [a, b];
   return ph(g, "clue", 45, { round: r, cg, sk, target: 6 + Math.floor(Math.random() * 89), clue: "", res: null });
 }
 
 // selve skalaen. zone = vis pointzonerne omkring et mål. marks = markører
 function scale(sk, { zone = null, marks = "" } = {}) {
-  const bands = zone == null ? "" : `<span class="sk-clip">${[...ZONES].reverse().map(([w, p]) =>
-    `<i class="sk-zone z${p}" style="left:${Math.max(0, zone - w)}%;width:${Math.min(100, zone + w) - Math.max(0, zone - w)}%"><b>${p}</b></i>`).join("")}</span>`
+  const bands = zone == null ? "" : `<span class="sk-clip">${[...ZONES].reverse().map(([w, p, z]) =>
+    `<i class="sk-zone z${z}" style="left:${Math.max(0, zone - w)}%;width:${Math.min(100, zone + w) - Math.max(0, zone - w)}%"><b>${p}</b></i>`).join("")}</span>`
     + `<i class="sk-target" style="left:${zone}%"></i>`;
   return `<div class="sk"><div class="sk-ends"><span>⬅ ${esc(sk[0])}</span><span>${esc(sk[1])} ➡</span></div>
     <div class="sk-bar">${bands}${marks}</div></div>`;
@@ -34,7 +34,8 @@ export default makeGame({
 
   start(g, c) {
     const order = shuffle(c.ids);
-    const decks = shuffle(SKALAER);
+    // Objekter, ikke par i lister: Firebase kan ikke gemme lister inde i lister.
+    const decks = shuffle(SKALAER).map(([a, b]) => ({ a, b }));
     return { order, decks: decks.slice(0, 12), rounds: Math.min(order.length * 2, 6), ...round({ ...g, order, decks }, 1) };
   },
 

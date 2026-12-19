@@ -243,7 +243,7 @@ function renderRoom() {
     else html += `<h3>${esc(def?.icon || "")} ${esc(def?.name || "Spillet")} er slut!</h3><ol class="ranking">` +
       rows.map(([uid, n], i) => `<li>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${avatarHTML(room.players[uid], "sm")}
         <span class="n">${esc(room.players[uid].name)}</span><b>${n} point</b></li>`).join("") + `</ol>
-      <p class="muted small">Alle spil giver lige mange point: vinderen får 100, de andre får point i forhold til vinderen.</p>`;
+      <p class="muted small">Pointene er lagt til jeres samlede stilling.</p>`;
   }
   if (isHost()) {
     html += `<h3>${g ? "Vælg næste spil" : "Vælg et spil"}</h3><div class="games">` +
@@ -365,7 +365,7 @@ function openBook() {
   const ty = BOOKTYPES.find(t => t.k === bookTab);
   $("book-help").textContent = ty.help;
   $("book-msg").textContent = "";
-  const ph = { prompt: "fx Fars have en søndag", word: "fx Toches valgkrus", question: "fx Hvad er {n}s værste vane?", mlt: "fx falde i søvn til efterfesten", film: "fx Druk|Another Round" }[bookTab];
+  const ph = { prompt: "fx Papas have en søndag", word: "fx Toches valgkrus", question: "fx Hvad er {n}s værste vane?", mlt: "fx falde i søvn til efterfesten", film: "fx Druk|Another Round" }[bookTab];
   $("book-form").innerHTML = `<input id="bk-t" maxlength="200" placeholder="${esc(ph)}">${bookTab === "question" ? `<p class="small muted">Spørgsmålet kan bruges om alle brødre.</p>` : ""}
     <button class="big">Tilføj til bogen</button>`;
   renderBookList();
@@ -405,13 +405,9 @@ async function finishGame(gameId, scores) {
   if (!isHost()) return;
   await api.transactRoom(roomCode, r => {
     if (r.game?.id !== gameId || r.game.phase === "done") return null;
-    // Alle spil omregnes, så de giver lige mange point: vinderen får 100,
-    // de andre får point i forhold til vinderen (fx halvt så mange spilpoint = 50).
-    const raw = {};
-    for (const [uid, n] of Object.entries(scores || {})) raw[uid] = Math.max(0, +n || 0);
-    const max = Math.max(0, ...Object.values(raw));
+    // Pointene fra spillet tæller direkte med i stillingen.
     const clean = {};
-    for (const [uid, n] of Object.entries(raw)) clean[uid] = max > 0 ? Math.round(100 * n / max) : 0;
+    for (const [uid, n] of Object.entries(scores || {})) clean[uid] = Math.max(0, Math.round(+n || 0));
     const patch = { status: "lobby", "game.phase": "done", "game.scores": clean };
     for (const [uid, n] of Object.entries(clean)) patch["totals." + uid] = (r.totals?.[uid] || 0) + n;
     return patch;

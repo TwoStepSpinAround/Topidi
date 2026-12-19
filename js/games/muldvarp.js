@@ -3,8 +3,10 @@
 import { makeGame, ph, shuffle, esc, addSc, chip, isNum } from "./faset.js";
 import { MULDVARP } from "./indhold.js";
 
+const FANGET = 100, SLAP_VÆK = 200;   // point for at fange imposteren / for at slippe væk
+
 function round(g, c, r) {
-  const [q, mq] = g.deck[(r - 1) % g.deck.length];
+  const { q, mq } = g.deck[(r - 1) % g.deck.length];
   const mole = c.ids[Math.floor(Math.random() * c.ids.length)];
   return ph(g, "write", 35, { round: r, q, mq, mole, ans: null, votes: null, caught: null });
 }
@@ -17,7 +19,8 @@ export default makeGame({
   minPlayers: 3,
 
   start(g, c) {
-    const deck = shuffle(MULDVARP).map(p => Math.random() < .5 ? p : [p[1], p[0]]);
+    // Objekter, ikke par i lister: Firebase kan ikke gemme lister inde i lister.
+    const deck = shuffle(MULDVARP).map(([a, b]) => Math.random() < .5 ? { q: a, mq: b } : { q: b, mq: a });
     return { deck: deck.slice(0, 8), rounds: 5, ...round({ ...g, deck }, c, 1) };
   },
 
@@ -36,8 +39,8 @@ export default makeGame({
       const top = Object.keys(t).filter(k => t[k] === max && max > 0);
       const caught = top.length === 1 && top[0] === g.mole;
       const sc = { ...(g.sc || {}) };
-      if (caught) Object.entries(votes).forEach(([u, x]) => { if (x === g.mole) addSc(sc, u, 2); });
-      else addSc(sc, g.mole, 4);
+      if (caught) Object.entries(votes).forEach(([u, x]) => { if (x === g.mole) addSc(sc, u, FANGET); });
+      else addSc(sc, g.mole, SLAP_VÆK);
       return ph(g, "reveal", 14, { votes, top, caught, sc });
     }
     if (g.round >= g.rounds) return "END";
@@ -68,7 +71,7 @@ export default makeGame({
       return `<div class="fg-ans"><p>${chip(c.p(u))}${u === g.mole ? " 🕵️" : ""}</p><span class="muted small">${who.length ? "Stemmer fra " + who.map(esc).join(", ") : "Ingen stemmer"}</span></div>`;
     }).join("");
     return `<h2 class="big">${verdict}</h2><div class="qcard"><p class="kick">${mn}s spørgsmål var</p><h2>${esc(g.mq)}</h2></div>${answers}
-      <div class="fg-cards">${tally}</div><p class="kick">${g.caught ? "Alle der stemte på imposteren får +2" : `${mn} får +4`}</p>`;
+      <div class="fg-cards">${tally}</div><p class="kick">${g.caught ? `Alle der stemte på imposteren får +${FANGET}` : `${mn} får +${SLAP_VÆK}`}</p>`;
   },
 
   bind(el, g, c) {
