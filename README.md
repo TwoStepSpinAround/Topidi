@@ -37,7 +37,8 @@ Når spillet er slut, lægges spilpointene direkte til den samlede stilling. Spi
 
 ## Sådan laver man et nyt spil
 Et spil er en fil i `js/games/` der eksporterer
-`{ id, name, icon, description, minPlayers, setup(container, ctx) }`.
+`{ id, name, icon, description, help: { how: [trin], points }, minPlayers, setup(container, ctx) }`.
+`help` vises på infoskærmen, før spillet starter.
 `setup` returnerer `{ render(room), destroy() }`. Spillets tilstand ligger i `room.game`.
 `ctx` giver: `me`, `isHost`, `players()`, `update(felter)`, `transact(fn)` og `finish(pointPrSpiller)` (kun host).
 Tilføj spillet i `js/games/index.js` og filen på listen øverst i `index.html` (så alle altid får nyeste udgave).

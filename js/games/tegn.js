@@ -29,6 +29,14 @@ export default makeGame({
   name: "Scribble",
   icon: "🎨",
   description: "Én tegner, de andre gætter. Med jeres egne ord og inside jokes.",
+  help: {
+    how: [
+      "I skiftes til at tegne. Den, der har tur, vælger ét af tre ord.",
+      `Tegn ordet, så de andre kan gætte det. Du har ${TID} sekunder, og du må ikke skrive bogstaver.`,
+      "De andre skriver deres gæt. I må gætte lige så mange gange, I vil, og der kommer bogstaver som hjælp undervejs."
+    ],
+    points: "Gætter du ordet, får du 100 plus op til 100 for at være hurtig. Tegneren får op til 150, når nogen gætter det."
+  },
   minPlayers: 2,
 
   label(g, c) { return `Runde ${g.round} af ${g.rounds} · ${c.name(g.dr)} tegner`; },

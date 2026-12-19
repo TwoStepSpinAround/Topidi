@@ -14,6 +14,14 @@ export default makeGame({
   name: "Minder",
   icon: "🏠",
   description: "Beskriv fx \"Mor og Papas hus\" på 10 sekunder. Gæt så, hvem der skrev hvad.",
+  help: {
+    how: [
+      "Alle får det samme emne, fx \"Mor og Papas hus\".",
+      `Beskriv det på ${SEK} sekunder. Det, du har nået at skrive, bliver sendt automatisk.`,
+      "Bagefter ser I alle svarene uden navne. Gæt, hvem der skrev hvad."
+    ],
+    points: "Er alle dine gæt rigtige, får du 140. Du får også op til 60 for at snyde de andre, så de gætter forkert på dit svar."
+  },
   minPlayers: 2,
 
   start(g, c) {

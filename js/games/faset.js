@@ -38,7 +38,7 @@ export function chip(p, extra = "") {
 
 export function makeGame(def) {
   return {
-    id: def.id, name: def.name, icon: def.icon, description: def.description, minPlayers: def.minPlayers || 1,
+    id: def.id, name: def.name, icon: def.icon, description: def.description, help: def.help, minPlayers: def.minPlayers || 1,
     setup(el, ctx) {
       let g = null, key = "", ui = {}, busy = false, busyStep = -1;
       el.innerHTML = `<div class="fg"><div class="fg-top"><span class="fg-round"></span><div class="fg-timer"><b></b><span><i></i></span></div></div>

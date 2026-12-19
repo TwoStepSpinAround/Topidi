@@ -16,6 +16,15 @@ export default makeGame({
   name: "Imposter",
   icon: "🕵️",
   description: "Alle får det samme spørgsmål, undtagen imposteren. Alle svarer med et tal. Snak sammen og stem imposteren ud.",
+  help: {
+    how: [
+      "Alle får det samme spørgsmål, undtagen én. Det er imposteren, og han ved det ikke selv endnu.",
+      "Svar på dit spørgsmål med et tal. Du har 35 sekunder.",
+      "Bagefter ser I alles svar og det rigtige spørgsmål. Var dit spørgsmål et andet, er du imposteren. Så skal du bluffe!",
+      "Snak sammen, og stem på den, I tror er imposteren."
+    ],
+    points: `Får imposteren flest stemmer, får alle, der stemte på ham, ${FANGET}. Slipper han væk, får han ${SLAP_VÆK}.`
+  },
   minPlayers: 3,
 
   start(g, c) {

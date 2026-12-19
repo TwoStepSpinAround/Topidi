@@ -11,6 +11,14 @@ export default makeGame({
   name: "Who's most likely to…",
   icon: "🏛️",
   description: "Hvem er mest tilbøjelig til… og hvad vil I hellere? Brødrene stemmer, flertallet bestemmer.",
+  help: {
+    how: [
+      "Der er to slags kort. På det ene stemmer I om, hvem der er mest tilbøjelig til noget. Du må gerne stemme på dig selv.",
+      "På det andet vælger du, hvad du helst vil af to ting.",
+      "I har 25 sekunder til at stemme. Bagefter ser I, hvem der stemte på hvad."
+    ],
+    points: `Den bror, der får flest stemmer, får ${POINT}. På "hvad vil du hellere" får alle i flertallet ${POINT}.`
+  },
   minPlayers: 2,
 
   start(g, c) {

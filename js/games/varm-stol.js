@@ -20,6 +20,14 @@ export default makeGame({
   name: "Tankelæser",
   icon: "🔥",
   description: "Én bror svarer ærligt. De andre gætter, hvad han svarede.",
+  help: {
+    how: [
+      "I skiftes til at sidde i stolen. Alle får et spørgsmål om den, der sidder der.",
+      "Sidder du i stolen, skal du svare ærligt. De andre skriver, hvad de tror, du svarer. I har 45 sekunder.",
+      "Den i stolen ser gættene og vælger dem, der er tæt nok på."
+    ],
+    points: `Et godkendt gæt giver ${POINT}. Den, der sidder i stolen, får ingen point i den runde.`
+  },
   minPlayers: 2,
 
   label(g, c) { return `Runde ${g.round} af ${g.rounds} · ${c.name(g.hs)} i stolen`; },

@@ -53,6 +53,14 @@ export default makeGame({
   name: "Filmaften",
   icon: "🎬",
   description: "Én vælger en film og beskriver den med 3 emojis. De andre skal skrive filmens titel.",
+  help: {
+    how: [
+      "I skiftes til at vælge. Den, der har tur, vælger én af tre film og beskriver den med højst 3 emojis. Du har 50 sekunder.",
+      "De andre har 75 sekunder til at skrive filmens titel. I må gætte lige så mange gange, I vil.",
+      "Små stavefejl er okay. Når halvdelen af tiden er gået, kommer der et hint."
+    ],
+    points: "Den første, der gætter filmen, får 200. De andre, der gætter den, får 150. Den, der valgte filmen, får op til 150, når nogen gætter den."
+  },
   minPlayers: 2,
 
   label(g, c) { return `Runde ${g.round} af ${g.rounds} · ${c.name(g.ch)} vælger film`; },

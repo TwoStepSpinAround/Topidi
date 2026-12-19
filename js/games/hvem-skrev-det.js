@@ -82,6 +82,15 @@ export default {
   name: "Skrevet i sten",
   icon: "💬",
   description: "Gæt hvem i gruppechatten der skrev beskeden.",
+  help: {
+    how: [
+      "Hosten vælger, hvor mange beskeder I skal have, og hvor svære de skal være.",
+      `I ser en rigtig besked fra gruppechatten. Gæt, hvem der skrev den. I har ${SECONDS} sekunder.`,
+      "Du kan kun gætte én gang per besked, så tænk dig om.",
+      "Til sidst kan der komme en mønster-runde med spørgsmål om, hvem der skriver hvad."
+    ],
+    points: `Et rigtigt svar giver ${BASE.Let}, ${BASE.Mellem} eller ${BASE.Svær}, alt efter hvor svær beskeden er. Du får op til ${SPEED_BONUS} ekstra for at være hurtig.`
+  },
   minPlayers: 1,
 
   setup(container, ctx) {

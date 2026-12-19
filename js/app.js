@@ -203,6 +203,8 @@ function renderRoom() {
   const playing = room.status === "playing" && g && g.phase !== "done";
   $("room-3d").hidden = !!playing;
   $("game-bar").hidden = !playing;
+  if (playing && g.intro) { renderIntro(g, players); return; }
+  introKey = "";
   if (playing) {
     if (active?.gameId !== g.id) {
       stopGame();
@@ -259,6 +261,39 @@ function renderRoom() {
   $("room-main").innerHTML = html;
 }
 
+// Infoskærm før hvert spil. Spillet (og uret) starter først, når alle er klar, eller hosten starter det.
+let introKey = "";
+function renderIntro(g, players) {
+  const def = GAMES.find(x => x.id === g.type), ids = Object.keys(players), ready = g.ready || {};
+  if (isHost() && ids.every(u => ready[u])) { endIntro(); return; }
+  const key = JSON.stringify([g.id, isHost(), ids.map(u => [u, players[u].name, !!ready[u]])]);
+  if (key === introKey) return;
+  introKey = key;
+  stopGame();
+  const mine = !!ready[user.uid], n = ids.filter(u => ready[u]).length;
+  $("room-main").innerHTML = `<div class="intro">
+    <div class="intro-icon">${esc(def?.icon || "🎮")}</div>
+    <h2 class="big">${esc(def?.name || "Spillet")}</h2>
+    <p>${esc(def?.description || "")}</p>
+    ${def?.help?.how ? `<div class="qcard"><h3>Sådan spiller I</h3><ol>${def.help.how.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
+    ${def?.help?.points ? `<div class="qcard"><h3>⭐ Point</h3><p>${esc(def.help.points)}</p></div>` : ""}
+    <ul class="players">${ids.map(u => `<li>${avatarHTML(players[u])}<span>${esc(players[u].name)}</span><span class="${ready[u] ? "ok" : "muted"}">${ready[u] ? "✓ Klar" : "Læser…"}</span></li>`).join("")}</ul>
+    ${mine ? `<p class="status">Venter på de andre (${n} af ${ids.length} er klar)…</p>` : `<button class="big" data-intro="ready">👍 Jeg er klar</button>`}
+    ${isHost() && ids.length > 1 ? `<div><button class="link small" data-intro="start">Start uden at vente</button></div>` : ""}
+    <p class="error small" id="intro-error"></p></div>`;
+}
+const introFields = fields => api.setFields(roomCode, inGame(fields)).catch(e => {
+  console.error(e);
+  const el = $("intro-error"); if (el) el.textContent = "Det gik ikke igennem. Prøv igen. (" + (e.code || e.message) + ")";
+});
+function endIntro() { return introFields({ intro: false }); }
+$("room-main").addEventListener("click", e => {
+  const b = e.target.closest("[data-intro]");
+  if (!b || !room?.game?.intro) return;
+  if (b.dataset.intro === "ready") introFields({ ["ready." + user.uid]: true });
+  else if (isHost()) endIntro();
+});
+
 // Starter et spil (kun host). Returnerer en fejltekst, hvis det ikke kan lade sig gøre.
 function startGame(gameId) {
   if (!isHost() || !room || room.status === "playing") return "";
@@ -267,7 +302,7 @@ function startGame(gameId) {
   if (Object.keys(activePlayers()).length < (def.minPlayers || 1)) return `Kræver mindst ${def.minPlayers} spillere.`;
   api.setFields(roomCode, {
     status: "playing",
-    game: { type: def.id, id: Math.random().toString(36).slice(2, 10), startedAt: Date.now() }
+    game: { type: def.id, id: Math.random().toString(36).slice(2, 10), startedAt: Date.now(), intro: true, ready: {} }
   }).catch(console.error);
   return "";
 }

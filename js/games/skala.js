@@ -28,6 +28,14 @@ export default makeGame({
   name: "Bølgelængde",
   icon: "📏",
   description: "Én ser et hemmeligt punkt på en skala og giver et ledeord. De andre sætter en markør. Jo tættere, jo flere point.",
+  help: {
+    how: [
+      "I skiftes til at give ledeordet. Den, der har tur, ser et hemmeligt grønt mål på en skala, fx fra \"Kold\" til \"Varm\".",
+      "Giv et ledeord, der passer til målets plads på skalaen. Du har 45 sekunder.",
+      "De andre har 35 sekunder til at sætte deres markør der, hvor de tror, målet er."
+    ],
+    points: "Jo tættere på målet, jo flere point. Du kan få 200, 150, 100 eller 50. Den, der gav ledeordet, får gennemsnittet af de andres point."
+  },
   minPlayers: 2,
 
   label(g, c) { return `Runde ${g.round} af ${g.rounds} · ${c.name(g.cg)} giver ledeordet`; },
