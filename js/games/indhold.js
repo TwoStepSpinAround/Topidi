@@ -8,7 +8,12 @@ export const EMNER = ["Mor og Papas hus", "Jul hos mor og Papa", "Vores barndoms
   "Hvad fik du mest skældud for derhjemme?", "Hvad skændtes du mest med dine brødre om?", "Beskriv Mor med få ord",
   "Beskriv Papa med få ord", "Beskriv din første skoledag", "Beskriv skolen",
 "Beskriv din værste tøjstil som teenager", "Beskriv din første brandert",
-  "Hvad er den bedste gave, du har fået?", "Beskriv en ferie, du aldrig glemmer", "Hvad er det pinligste, du har prøvet?"];
+  "Hvad er den bedste gave, du har fået?", "Beskriv en ferie, du aldrig glemmer", "Hvad er det pinligste, du har prøvet?",
+  // Om livet lige nu
+  "Beskriv en stille aften for dig", "Beskriv din perfekte søndag", "Hvordan ser dit køleskab ud lige nu?",
+  "Beskriv dit hjem med få ord", "Hvad er det første, du gør om morgenen?", "Hvad fylder mest i dit hoved for tiden?",
+  "Beskriv din værste vane", "Hvad laver du, når ingen ser dig?", "Beskriv dit liv lige nu som en filmtitel",
+  "Hvad brugte du sidst alt for mange penge på?", "Hvad glæder du dig mest til lige nu?"];
 
 export const ORD = [
   // Star Wars
