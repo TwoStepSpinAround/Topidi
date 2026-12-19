@@ -1,8 +1,8 @@
-// "Minder": alle beskriver det samme på 10 sekunder. Bagefter gætter I, hvem der skrev hvad.
+// "Minder": alle beskriver det samme på kort tid. Bagefter gætter I, hvem der skrev hvad.
 import { makeGame, ph, shuffle, esc, clip, pool, addSc, chip } from "./faset.js";
 import { EMNER } from "./indhold.js";
 
-const SEK = 10;
+const SEK = 30;   // tid til at skrive
 // Point per runde, delt ud på svarene, så det giver det samme uanset hvor mange I er:
 // alle gæt rigtige = 140, snyd alle de andre = 60.
 const rigtigPoint = (ans, u) => Math.round(140 / Math.max(1, ans.filter(a => a.au !== u).length));
@@ -13,7 +13,7 @@ export default makeGame({
   id: "ti-sekunder",
   name: "Minder",
   icon: "🏠",
-  description: "Beskriv fx \"Mor og Papas hus\" på 10 sekunder. Gæt så, hvem der skrev hvad.",
+  description: `Beskriv fx "Mor og Papas hus" på ${SEK} sekunder. Gæt så, hvem der skrev hvad.`,
   help: {
     how: [
       "Alle får det samme emne, fx \"Mor og Papas hus\".",
