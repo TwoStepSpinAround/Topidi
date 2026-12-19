@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Topidi</title>
-<link rel="stylesheet" href="css/style.css">
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
+<script>
+// Henter altid de nyeste filer. Ellers kan browseren bruge gamle udgaver i op til 10 minutter efter en opdatering.
+// Nye js-filer skal med på listen.
+(() => {
+  const v = "?v=" + Date.now();
+  const files = ["config", "backend-demo", "backend-firebase", "net", "rum3d", "musik",
+    ...["index", "faset", "indhold", "hvem-skrev-det", "hvem-skrev-det-data", "ti-sekunder", "skala", "muldvarp",
+        "emoji-film", "tegn", "varm-stol", "parlament"].map(f => "games/" + f)];
+  const imports = {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  };
+  for (const f of files) imports["./js/" + f + ".js"] = "./js/" + f + ".js" + v;
+  document.write('<link rel="stylesheet" href="css/style.css' + v + '">'
+    + '<script type="importmap">' + JSON.stringify({ imports }) + '<\/script>'
+    + '<script type="module" src="js/app.js' + v + '"><\/script>');
+})();
 </script>
 </head>
 <body>
@@ -96,7 +107,5 @@
     </div>
   </section>
 </main>
-
-<script type="module" src="js/app.js"></script>
 </body>
 </html>

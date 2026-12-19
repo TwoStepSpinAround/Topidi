@@ -209,19 +209,22 @@ function renderRoom() {
       const def = GAMES.find(x => x.id === g.type);
       if (!def) { $("room-main").innerHTML = `<p class="error">Ukendt spil: ${esc(g.type)}</p>`; return; }
       $("room-main").innerHTML = "";
-      const box = document.createElement("div");
-      $("room-main").append(box);
+      const box = document.createElement("div"), errBox = document.createElement("p");
+      errBox.className = "error small";
+      $("room-main").append(box, errBox);
+      // Vis fejl på skærmen, så et spil ikke bare hænger uden forklaring.
+      const gameError = e => { console.error(e); errBox.textContent = "Noget gik galt i spillet: " + (e.code || e.message); };
       const gameId = g.id;
       const ctx = {
         code: roomCode, me: user.uid, isHost: isHost(),
         players: activePlayers,
         book: () => book,
-        update: fields => api.setFields(roomCode, inGame(fields)).catch(console.error),
+        update: fields => api.setFields(roomCode, inGame(fields)).catch(gameError),
         transact: fn => api.transactRoom(roomCode, r => {
           if (r.game?.id !== gameId) return null;
           const patch = fn(structuredClone(r.game));
           return patch ? inGame(patch) : null;
-        }).catch(console.error),
+        }).catch(gameError),
         finish: scores => finishGame(gameId, scores)
       };
       active = { gameId, instance: null };

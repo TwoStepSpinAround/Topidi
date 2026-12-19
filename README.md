@@ -40,7 +40,8 @@ Et spil er en fil i `js/games/` der eksporterer
 `{ id, name, icon, description, minPlayers, setup(container, ctx) }`.
 `setup` returnerer `{ render(room), destroy() }`. Spillets tilstand ligger i `room.game`.
 `ctx` giver: `me`, `isHost`, `players()`, `update(felter)`, `transact(fn)` og `finish(pointPrSpiller)` (kun host).
-Tilføj spillet i `js/games/index.js`.
+Tilføj spillet i `js/games/index.js` og filen på listen øverst i `index.html` (så alle altid får nyeste udgave).
+Firebase kan ikke gemme lister inde i lister, så brug objekter i stedet.
 
 ## Opsætning af Firebase (én gang)
 1. Gå til https://console.firebase.google.com og lav et projekt, fx "topidi" (Google Analytics kan slås fra).

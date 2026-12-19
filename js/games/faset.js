@@ -78,13 +78,24 @@ export function makeGame(def) {
           .finally(() => setTimeout(() => { if (busyStep === step) busy = false; }, 1500));
       }
 
+      // Starter spillet. Prøves igen, til det lykkes: hosten ser spillet, før databasen har gemt det,
+      // så første forsøg kan komme for tidligt.
+      let starting = false;
+      function begin() {
+        if (!ctx.isHost || starting) return;
+        starting = true;
+        ctx.transact(fresh => fresh.phase ? null : { sc: {}, ...def.start(fresh, C(fresh)) })
+          .finally(() => setTimeout(() => { starting = false; }, 800));
+      }
+
       if (ctx.isHost) {
-        ctx.transact(fresh => fresh.phase ? null : { sc: {}, ...def.start(fresh, C(fresh)) });
+        begin();
         el.querySelector(".fg-skip").onclick = () => advance(true);
       }
 
       const loop = setInterval(() => {
-        if (!g?.phase) return;
+        if (!g) return;
+        if (!g.phase) { begin(); return; }
         const c = C(g);
         const on = g.dur > 0;
         timer.classList.toggle("hide", !on);
