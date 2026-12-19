@@ -1,5 +1,15 @@
 // Indbygget indhold til spillene. Jeres egne ting fra Bror-bogen blandes ind.
-export const EMNER = ["Mor og Papas hus", "Jul hos mor og Papa", "Vores barndomsværelse", "Papa på dansegulvet", "Den bedste fest vi har haft", "En søndag efter en vild nat i byen", "Pibe på kampdag", "Den perfekte bytur for os tre", "En familie-roadtrip", "Mors signaturret", "Brødrenes gruppechat", "Pibes ritual før en kamp", "Toches sejrstale","Vores familie om ti år", "Papas bedste joke", "Den værste frisure nogen af os har haft", "Familiebilen", "Mormors hus", "Vores første ferie i udlandet"];
+export const EMNER = ["Mor og Papas hus", "Jul hos mor og Papa", "Vores barndomsværelse", "Papa på dansegulvet", "Den bedste fest vi har haft", "En søndag efter en vild nat i byen", "Pibe på kampdag", "Den perfekte bytur for os tre", "En familie-roadtrip", "Mors signaturret", "Brødrenes gruppechat", "Pibes ritual før en kamp", "Toches sejrstale","Vores familie om ti år", "Papas bedste joke", "Den værste frisure nogen af os har haft", "Familiebilen", "Mormors hus", "Vores første ferie i udlandet",
+  // Personlige: alle beskriver deres eget
+  "Hvordan så dit barndomsværelse ud?", "Beskriv dine brødre med få ord", "Hvad er dit tidligste minde?",
+  "Beskriv dig selv som 10-årig", "Hvad ville du være, da du var lille?", "Hvad var din yndlingsleg som barn?",
+  "Hvilket stykke legetøj elskede du mest?", "Hvad var du mest bange for som barn?", "Hvad var din livret som barn?",
+  "Hvad lavede du helst på en regnvejrsdag?", "Hvad er det dumeste, du gjorde som barn?", "Hvad løj du om som barn?",
+  "Hvad fik du mest skældud for derhjemme?", "Hvad skændtes du mest med dine brødre om?", "Beskriv Mor med få ord",
+  "Beskriv Papa med få ord", "Beskriv din første skoledag", "Beskriv en lærer, du aldrig glemmer",
+  "Beskriv din første forelskelse", "Beskriv din værste tøjstil som teenager", "Beskriv din første brandert",
+  "Hvad er den bedste gave, du har fået?", "Beskriv en ferie, du aldrig glemmer", "Hvad er det pinligste, du har prøvet?",
+  "Hvilken duft minder dig om din barndom?"];
 
 export const ORD = [
   // Star Wars

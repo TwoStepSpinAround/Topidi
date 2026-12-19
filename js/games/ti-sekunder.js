@@ -57,7 +57,7 @@ export default makeGame({
     const ui = c.ui;
     if (g.phase === "write") {
       if (c.done(c.me)) return `<p class="kick">“${esc(g.q)}”</p><h2 class="big">Låst! Venter på de andre…</h2>`;
-      return `<p class="kick">Du har ${SEK} sekunder. Beskriv:</p><h2 class="big">${esc(g.q)}</h2>
+      return `<p class="kick">Du har ${SEK} sekunder.${/\?\s*$|^\s*beskriv/i.test(g.q) ? "" : " Beskriv:"}</p><h2 class="big">${esc(g.q)}</h2>
         <form class="fg-write"><textarea maxlength="180" rows="3" placeholder="Skriv hurtigt. Vær konkret. Vær mærkelig."></textarea><button class="big">Send</button></form>`;
     }
     if (g.phase === "guess") {
