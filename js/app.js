@@ -87,19 +87,28 @@ $("btn-save-profile").onclick = async () => {
   const name = draft.name.trim();
   if (!name) { $("profile-error").textContent = "Skriv et navn først."; return; }
   $("profile-error").textContent = "";
-  profile = { name, avatar: draft.avatar, color: draft.color };
-  try { await api.saveProfile(user.uid, { ...profile, createdAt: profile.createdAt || Date.now() }); }
+  const changes = { name, avatar: draft.avatar, color: draft.color, createdAt: profile?.createdAt || Date.now() };
+  try { await api.saveProfile(user.uid, changes); profile = { ...profile, ...changes }; }
   catch (e) { console.error(e); $("profile-error").textContent = "Kunne ikke gemme: " + (e.code || e.message); return; }
   afterProfile();
 };
 $("btn-edit-profile").onclick = () => openProfile(false);
+
+// Henter dine gemte point fra databasen, så tallet passer på tværs af enheder.
+async function refreshProfile() {
+  if (!user || user.guest) return;
+  try { const p = await api.loadProfile(user.uid); if (p) profile = { ...profile, ...p }; }
+  catch (e) { console.error(e); }
+}
 
 // ---------- Lobby ----------
 function openLobby() {
   leaveRoomView();
   $("lobby-avatar").innerHTML = avatarHTML(profile);
   $("lobby-name").textContent = profile.name + (user.guest ? " (gæst)" : "");
-  $("lobby-points").textContent = user.guest ? "Gæst: dine point gemmes ikke." : `⭐ ${profile.points || 0} point i alt`;
+  const showPoints = () => $("lobby-points").textContent = user.guest ? "Gæst: dine point gemmes ikke." : `⭐ ${profile.points || 0} point i alt`;
+  showPoints();
+  refreshProfile().then(showPoints);
   $("lobby-error").textContent = "";
   show("lobby");
   unsubOpen?.();
@@ -122,7 +131,11 @@ $("btn-join").onclick = () => {
 };
 $("input-code").onkeydown = e => { if (e.key === "Enter") $("btn-join").click(); };
 
-function me() { return { name: profile.name, avatar: profile.avatar, color: profile.color, guest: !!user.guest, left: false }; }
+// points er dine gemte point fra før dette rum. Rummets egne point lægges oven i, når listen vises.
+function me(roomTotal = 0) {
+  const points = user.guest ? 0 : Math.max(0, (profile.points || 0) - roomTotal);
+  return { name: profile.name, avatar: profile.avatar, color: profile.color, guest: !!user.guest, left: false, points };
+}
 
 $("btn-host").onclick = async () => {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -143,7 +156,8 @@ async function joinRoom(code) {
   try {
     const r = await api.getRoom(code);
     if (!r || r.status === "closed") throw new Error("Rummet findes ikke eller er lukket.");
-    await api.setFields(code, { ["players." + user.uid]: me() });
+    await refreshProfile();
+    await api.setFields(code, { ["players." + user.uid]: me(r.totals?.[user.uid] || 0) });
     enterRoom(code);
   } catch (e) {
     console.error(e);
@@ -197,7 +211,7 @@ function renderRoom() {
   if (!players[user.uid]) { openLobby(); $("lobby-error").textContent = "Du er ikke længere i rummet."; return; }
   $("room-players").innerHTML = Object.entries(players)
     .map(([uid, p]) => `<li>${avatarHTML(p)}<span>${esc(p.name)}${uid === user.uid ? " (dig)" : ""}</span>
-      <b>${room.totals?.[uid] || 0}</b>${uid === room.hostUid ? `<span class="host">👑 host</span>` : ""}</li>`).join("");
+      <b title="Point i alt">⭐ ${(p.points || 0) + (room.totals?.[uid] || 0)}</b>${uid === room.hostUid ? `<span class="host">👑 host</span>` : ""}</li>`).join("");
 
   const g = room.game;
   const playing = room.status === "playing" && g && g.phase !== "done";
