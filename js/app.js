@@ -216,7 +216,7 @@ function renderRoom() {
   const g = room.game;
   const playing = room.status === "playing" && g && g.phase !== "done";
   $("room-3d").hidden = !!playing;
-  $("game-bar").hidden = !playing;
+  $("game-bar").hidden = !playing || !isHost();   // kun hosten kan stoppe et spil
   if (playing && g.intro) { renderIntro(g, players); return; }
   introKey = "";
   if (playing) {
@@ -258,8 +258,8 @@ function renderRoom() {
     const def = GAMES.find(x => x.id === g.type);
     const rows = Object.entries(g.scores || {}).filter(([uid]) => room.players[uid])
       .sort((a, b) => b[1] - a[1]);
-    if (g.stoppedBy) html += `<p class="status">${esc(def?.icon || "")} Spillet blev stoppet af ${esc(g.stoppedBy)}. Ingen point denne gang.</p>`;
-    else html += `<h3>${esc(def?.icon || "")} ${esc(def?.name || "Spillet")} er slut!</h3><ol class="ranking">` +
+    if (g.stoppedBy) html += `<p class="status">${esc(def?.icon || "")} Spillet blev stoppet af ${esc(g.stoppedBy)}.${rows.some(([, n]) => n > 0) ? "" : " Ingen nåede at få point."}</p>`;
+    if (!g.stoppedBy || rows.some(([, n]) => n > 0)) html += `<h3>${esc(def?.icon || "")} ${esc(def?.name || "Spillet")} er slut!</h3><ol class="ranking">` +
       rows.map(([uid, n], i) => `<li>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${avatarHTML(room.players[uid], "sm")}
         <span class="n">${esc(room.players[uid].name)}</span><b>${n} point</b></li>`).join("") + `</ol>
       <p class="muted small">Pointene er lagt til jeres samlede stilling.</p>`;
@@ -453,20 +453,22 @@ $("book-form").onsubmit = async e => {
 $("btn-book").onclick = openBook;
 $("btn-book-back").onclick = openLobby;
 
-async function finishGame(gameId, scores) {
+// Uden scores (når spillet stoppes) bruges de point, der er givet indtil nu.
+// Spillene i faset.js gemmer dem i game.sc, og "Skrevet i sten" gemmer dem i game.points.
+async function finishGame(gameId, scores, extra = {}) {
   if (!isHost()) return;
   await api.transactRoom(roomCode, r => {
     if (r.game?.id !== gameId || r.game.phase === "done") return null;
     // Pointene fra spillet tæller direkte med i stillingen.
     const clean = {};
-    for (const [uid, n] of Object.entries(scores || {})) clean[uid] = Math.max(0, Math.round(+n || 0));
-    const patch = { status: "lobby", "game.phase": "done", "game.scores": clean };
+    for (const [uid, n] of Object.entries(scores || r.game.sc || r.game.points || {})) clean[uid] = Math.max(0, Math.round(+n || 0));
+    const patch = { status: "lobby", "game.phase": "done", "game.scores": clean, ...extra };
     for (const [uid, n] of Object.entries(clean)) patch["totals." + uid] = (r.totals?.[uid] || 0) + n;
     return patch;
   }).catch(console.error);
 }
 
-// Alle kan stoppe et spil og gå tilbage til lobbyen. Det kræver to tryk, og ingen får point.
+// Hosten kan stoppe et spil og gå tilbage til lobbyen. Det kræver to tryk, og alle beholder deres point.
 let stopArmed = 0;
 $("btn-stop-game").onclick = async () => {
   const b = $("btn-stop-game");
@@ -479,11 +481,7 @@ $("btn-stop-game").onclick = async () => {
   }
   stopArmed = 0;
   b.textContent = "← Tilbage til lobbyen"; b.classList.remove("armed");
-  const gameId = room?.game?.id;
-  await api.transactRoom(roomCode, r => {
-    if (r.game?.id !== gameId || r.game.phase === "done") return null;
-    return { status: "lobby", "game.phase": "done", "game.scores": {}, "game.stoppedBy": profile.name };
-  }).catch(console.error);
+  await finishGame(room?.game?.id, null, { "game.stoppedBy": profile.name });
 };
 
 // Gemmer mine point fra et færdigt spil på min bruger (kun én gang, og ikke for gæster).
