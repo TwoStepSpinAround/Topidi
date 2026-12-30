@@ -69,7 +69,7 @@ export default makeGame({
     if (g.phase === "judge") {
       if (iHs) return card + `<p class="kick">Du svarede: <b>${esc(g.real)}</b>. Tryk på hvert gæt, der er tæt nok på.</p>
         <div class="fg-picks big-picks">${g.ga.map(x => `<button class="fg-pick" data-ok="${esc(x.u)}">${esc(c.name(x.u))}: ${esc(x.t)}</button>`).join("")}</div>
-        <button class="big fg-judge">Færdig med at dømme</button>`;
+        <button class="big fg-judge" data-auto>Færdig med at dømme</button>`;
       return card + `<p class="kick">${hn} dømmer jeres gæt…</p><div class="fg-cards">${g.ga.map(x => `<div class="fg-ans"><p>${esc(x.t)}</p>${chip(c.p(x.u))}</div>`).join("")}</div>`;
     }
     return card + `<p class="kick">${hn} svarede faktisk</p><h2 class="big">${esc(g.real || "Ingenting. Mistænkeligt.")}</h2>

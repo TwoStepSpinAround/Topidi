@@ -21,6 +21,7 @@ Spil her: https://twostepspinaround.github.io/Topidi/
 ## Spil
 Skrevet i sten · Minder · Bølgelængde · Imposter (mindst 3) · Filmaften · Scribble (tegn og gæt) · Tankelæser · Who's most likely to…
 
+Når tiden er gået, sendes det, man har nået at skrive eller vælge, automatisk.
 Inde i spillene giver en god runde omkring 100-200 point.
 Når spillet er slut, lægges spilpointene direkte til den samlede stilling. Spil med mange runder giver derfor flere point.
 "← Tilbage til lobbyen" stopper spillet for alle. Kun hosten har knappen, den kræver to tryk, og alle beholder de point, de har nået at få. "Forlad rummet helt" kræver en bekræftelse.

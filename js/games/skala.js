@@ -105,7 +105,8 @@ export default makeGame({
     if (f) { const i = f.querySelector("input"); i.focus(); f.onsubmit = e => { e.preventDefault(); if (i.value.trim()) c.submit(clip(i.value.trim(), 60)); }; }
     const r = el.querySelector(".sk-range"), m = el.querySelector(".sk-mark.mine");
     if (r && m) {
-      r.oninput = () => { m.style.left = r.value + "%"; };
+      // Sendes selv, når tiden er gået, men kun hvis man har rørt markøren.
+      r.oninput = () => { m.style.left = r.value + "%"; el.querySelector(".sk-lock").dataset.auto = ""; };
       // man kan også klikke direkte på skalaen
       const bar = el.querySelector(".sk-bar");
       bar.onclick = e => { const b = bar.getBoundingClientRect(); r.value = Math.round((e.clientX - b.left) / b.width * 100); r.oninput(); };

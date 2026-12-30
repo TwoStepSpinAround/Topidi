@@ -7,7 +7,7 @@ const SEK = 30;   // tid til at skrive
 // alle gæt rigtige = 140, snyd alle de andre = 60.
 const rigtigPoint = (ans, u) => Math.round(140 / Math.max(1, ans.filter(a => a.au !== u).length));
 const snydPoint = guessers => Math.round(60 / Math.max(1, guessers));
-const write = (g, extra) => ph(g, "write", SEK, { endsAt: Date.now() + SEK * 1000 + 1500, ...extra });
+const write = (g, extra) => ph(g, "write", SEK, extra);
 
 export default makeGame({
   id: "ti-sekunder",
@@ -80,7 +80,7 @@ export default makeGame({
     if (f) {
       const tx = f.querySelector("textarea");
       tx.focus();
-      f.onsubmit = e => { e.preventDefault(); c.ui.sent = true; c.submit(clip(tx.value, 180)); };
+      f.onsubmit = e => { e.preventDefault(); c.submit(clip(tx.value, 180)); };
     }
     const lock = el.querySelector(".fg-lock");
     const need = (g.ans || []).filter(a => a.au !== c.me).length;
@@ -97,13 +97,9 @@ export default makeGame({
     if (g.phase === "guess" && c.done(c.me) && el.querySelector(".fg-lock")) c.redraw();
   },
 
-  // Sender automatisk det du har skrevet, når tiden løber ud.
-  tick(el, g, c) {
-    if (g.phase !== "write" || c.ui.sent || c.done(c.me)) return;
-    if (Date.now() >= g.endsAt - 1500) {
-      const tx = el.querySelector(".fg-write textarea");
-      c.ui.sent = true;
-      c.submit(clip(tx?.value || "", 180));
-    }
+  // Tiden er gået: send teksten, eller de gæt du har nået, også selv om du mangler nogen.
+  auto(el, g, c) {
+    if (g.phase === "write") el.querySelector(".fg-write")?.requestSubmit();
+    if (g.phase === "guess" && Object.keys(c.ui.g || {}).length) c.submit(c.ui.g);
   }
 });

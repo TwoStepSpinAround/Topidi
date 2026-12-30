@@ -11,8 +11,14 @@
 //   patch(el, g, c)  -> små opdateringer uden at tegne alt om (valgfri)
 //   tick(el, g, c)   -> kaldes 5 gange i sekundet (valgfri)
 //   label(g)         -> tekst øverst (valgfri)
+//   auto(el, g, c)   -> sender det halvfærdige, når tiden er gået (valgfri, se nedenfor)
 // })
 // Svar gemmes som game.sub[uid] = { s: step, v: værdi }, så gamle svar ignoreres.
+//
+// Når tiden er gået, sendes det, man har nået: formularen i fasen sendes, og en knap med data-auto trykkes.
+// Hosten venter GRACE_MS, før han går videre, så svarene kan nå frem.
+const GRACE_MS = 2000;
+const autoSend = el => { el.querySelector("form")?.requestSubmit(); el.querySelector("[data-auto]")?.click(); };
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -40,7 +46,9 @@ export function makeGame(def) {
   return {
     id: def.id, name: def.name, icon: def.icon, description: def.description, help: def.help, minPlayers: def.minPlayers || 1,
     setup(el, ctx) {
-      let g = null, key = "", ui = {}, busy = false, busyStep = -1;
+      let g = null, key = "", ui = {}, busy = false, busyStep = -1, autoStep = -1, skew = null;
+      // Ure kan gå forskelligt. skew er, hvor meget mit ur er foran hostens, målt når en ny fase dukker op.
+      const endsAt = () => g.endsAt + (ctx.isHost ? 0 : skew || 0);
       el.innerHTML = `<div class="fg"><div class="fg-top"><span class="fg-round"></span><div class="fg-timer"><b></b><span><i></i></span></div></div>
         <div class="fg-body"></div><div class="fg-scores"></div>${ctx.isHost ? `<div class="row small"><button class="link fg-skip">Spring videre</button></div>` : ""}</div>`;
       const body = el.querySelector(".fg-body"), round = el.querySelector(".fg-round"), scores = el.querySelector(".fg-scores"),
@@ -58,7 +66,7 @@ export function makeGame(def) {
           subs: () => Object.fromEntries(Object.entries(gg?.sub || {}).filter(([, x]) => x?.s === gg.step).map(([u, x]) => [u, x.v])),
           submit: v => ctx.update({ ["sub." + ctx.me]: { s: gg.step, v } }),
           update: ctx.update,
-          left: () => gg?.endsAt ? Math.max(0, gg.endsAt - Date.now()) : 0,
+          left: () => gg?.endsAt ? Math.max(0, gg.endsAt + (ctx.isHost ? 0 : skew || 0) - Date.now()) : 0,
           redraw: () => { key = ""; if (g) render(g); }
         };
         return c;
@@ -100,19 +108,27 @@ export function makeGame(def) {
         const on = g.dur > 0;
         timer.classList.toggle("hide", !on);
         if (on) {
-          const rem = Math.max(0, g.endsAt - Date.now());
+          const rem = Math.max(0, endsAt() - Date.now());
           tnum.textContent = Math.ceil(rem / 1000);
           tbar.style.width = Math.min(100, rem / (g.dur * 1000) * 100) + "%";
         }
         try { def.tick?.(body, g, c); } catch (e) { console.error(e); }
+        if (g.endsAt && Date.now() >= endsAt() && autoStep !== g.step) {
+          autoStep = g.step;
+          if (!c.done(c.me)) try { (def.auto || autoSend)(body, g, c); } catch (e) { console.error(e); }
+        }
         if (!ctx.isHost || busy) return;
-        const timeUp = g.endsAt && Date.now() >= g.endsAt;
+        const timeUp = g.endsAt && Date.now() >= g.endsAt + (g.phase === "reveal" ? 0 : GRACE_MS);
         const who = def.who ? def.who(g, c) : c.ids;
         const all = def.allIn ? def.allIn(g, c) : who.length > 0 && who.every(u => c.done(u));
         if (timeUp || all) advance();
       }, 200);
 
       function render(gg) {
+        if (g?.step && gg.step === g.step + 1 && gg.dur && gg.endsAt) {
+          const d = Date.now() - (gg.endsAt - gg.dur * 1000);
+          skew = skew === null ? d : Math.min(skew, d);   // den mindste måling har mindst forsinkelse med
+        }
         g = gg;
         if (busyStep !== g.step) busy = false;
         const c = C(g);

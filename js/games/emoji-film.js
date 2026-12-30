@@ -145,14 +145,14 @@ export default makeGame({
         <p class="kick">2. Beskriv den med højst 3 emojis</p>
         <div class="ef-show" aria-live="polite"></div>
         <div class="ef-picker">
-          <div class="ef-find"><input class="ef-search" type="search" placeholder="Søg efter emoji, fx haj" autocomplete="off" aria-label="Søg efter emoji"><button type="button" class="ef-tone" title="Skift hudfarve" aria-label="Skift hudfarve"></button></div>
+          <div class="ef-find"><input class="ef-search" type="search" placeholder="Søg på dansk eller engelsk, fx haj eller shark" autocomplete="off" aria-label="Søg efter emoji"><button type="button" class="ef-tone" title="Skift hudfarve" aria-label="Skift hudfarve"></button></div>
           <div class="ef-tabs"></div>
           <p class="ef-cat"></p>
           <div class="ef-pal"></div>
         </div>
         <div class="row"><input class="ef-type" placeholder="…eller skriv/indsæt emojis her" maxlength="40" aria-label="Emojis"><button type="button" class="link ef-clear">Ryd</button></div>
         <p class="ef-msg muted small"></p>
-        <button class="big ef-send" disabled>Send</button>`;
+        <button class="big ef-send" data-auto disabled>Send</button>`;
     }
     const emo = `<div class="ef-big">${esc(g.emo || "🤷")}</div>`;
     if (g.phase === "guess") {
