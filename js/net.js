@@ -22,7 +22,7 @@ export function createNet(code, info) {
   const myId = pre + String(info.uid).replace(/[^A-Za-z0-9]/g, "").slice(0, 20).toLowerCase() + "-" + Math.random().toString(36).slice(2, 6);
   const listeners = {};
   const emit = (t, d) => (listeners[t] || []).forEach(f => { try { f(d); } catch (e) { console.error(e); } });
-  let Peer = null, peer = null, hub = null, conn = null, dead = false, roster = [], lastHub = 0, retryT = null;
+  let Peer = null, peer = null, hub = null, conn = null, dead = false, roster = [], lastHub = 0, lastUp = 0, retryT = null;
   const me = { uid: info.uid, name: info.name, avatar: info.avatar, color: info.color, voice: false, muted: false };
   const hubConns = new Map();   // kun hvis jeg er hub: pid -> { c, info, seen }
 
@@ -37,7 +37,7 @@ export function createNet(code, info) {
       const h = new Peer(pre + "hub", OPTS);
       let done = false;
       const fin = () => { if (!done) { done = true; res(); } };
-      h.on("open", () => { hub = h; fin(); });
+      h.on("open", () => { if (dead) h.destroy(); else hub = h; fin(); });
       h.on("error", e => { if (e.type === "unavailable-id") { h.destroy(); } fin(); });
       h.on("disconnected", () => { if (hub === h && !dead) h.reconnect(); });
       h.on("close", () => { if (hub === h) { hub = null; hubConns.clear(); } });
@@ -68,9 +68,11 @@ export function createNet(code, info) {
     if (dead || !peer || peer.disconnected) return;
     const c = peer.connect(pre + "hub", { reliable: true, serialization: "json" });
     conn = c;
+    // Svarer hubben aldrig (fx en telefon, der er gået i dvale), så prøv igen i stedet for at vente for evigt.
+    setTimeout(() => { if (conn === c && !c.open) { conn = null; try { c.close(); } catch {} retry(); } }, 12000);
     c.on("open", () => { lastHub = Date.now(); c.send({ t: "hello", info: me }); emit("status", "live"); });
     c.on("data", d => {
-      lastHub = Date.now();
+      lastHub = lastUp = Date.now();
       if (!d || typeof d !== "object") return;
       if (d.t === "roster") { roster = Array.isArray(d.list) ? d.list.filter(r => r && typeof r.pid === "string") : []; emit("roster", roster); syncCalls(); }
       else if (typeof d.from === "string") emit("msg", d);
@@ -189,6 +191,7 @@ export function createNet(code, info) {
     on(t, f) { (listeners[t] ||= []).push(f); },
     send: d => send(d),
     roster: () => roster,
+    live: () => !!conn?.open || Date.now() - lastUp < 8000,   // et kort udfald tæller ikke
     levels,
     callState: pid => { const pc = calls.get(pid)?.peerConnection; return !calls.has(pid) ? "" : pc?.connectionState || "new"; },
     inVoice: () => !!stream,

@@ -441,14 +441,15 @@ export function createRoom3D(opts) {
     animate(meG, t, mv, S.dance, opts.net.levels[opts.net.id]);
     mark.visible = !!S.target; if (S.target) { mark.position.x = S.target.x; mark.position.z = S.target.z; mark.material.opacity = .5 + Math.sin(t * 8) * .3; }
 
-    const roster = opts.net.roster().filter(x => x.pid !== opts.net.id);
+    const roster = opts.peers().filter(x => x.pid !== opts.net.id);
     const alive = new Set(roster.map(x => x.pid));
     for (const [pid, o] of Object.entries(S.others)) if (!alive.has(pid)) { if (o.g) sc.remove(o.g); delete S.others[pid]; }
-    for (const { pid, info } of roster) {
-      const o = S.others[pid] ||= { x: 0, z: -2, cx: 0, cz: -2, cr: 0, r: 0 };
+    for (const { pid, info, slow, at } of roster) {
+      const o = S.others[pid] ||= at ? { cx: at.x, cz: at.z, cr: at.r } : { x: 0, z: -2, cx: 0, cz: -2, cr: 0, r: 0 };
+      if (at) { o.x = at.x; o.z = at.z; o.r = at.r; o.d = at.d; }
       const sig = `${info?.name}|${info?.avatar}|${info?.color}`;
       if (!o.g || o.g.userData.sig !== sig) { if (o.g) sc.remove(o.g); o.g = makeFigure(info || {}); o.n = info?.name || "?"; sc.add(o.g); }
-      const f = Math.min(1, dt * 10), ox = o.cx, oz = o.cz;
+      const f = Math.min(1, dt * (slow ? 2 : 10)), ox = o.cx, oz = o.cz;
       o.cx += (o.x - o.cx) * f; o.cz += (o.z - o.cz) * f; o.cr = lerpA(o.cr, o.r || 0, f);
       o.g.position.set(o.cx, (Math.hypot(o.cx, o.cz) < 5.4 ? .28 : 0) + .01, o.cz); o.g.rotation.y = o.cr;
       animate(o.g, t + pid.length, Math.hypot(o.cx - ox, o.cz - oz) > dt * .6, o.d, opts.net.levels[pid]);
@@ -460,6 +461,8 @@ export function createRoom3D(opts) {
       S.lastSig = sig; S.lastSend = nowMs;
       opts.net.send({ t: "pos", x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +S.rot.toFixed(2), d: S.dance ? 1 : 0 });
     }
+
+    opts.onPos({ x: +p.x.toFixed(1), z: +p.z.toFixed(1), r: +S.rot.toFixed(1), d: S.dance ? 1 : 0 });
 
     let ni = -1, nd = 2.4;
     portals.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < nd) { nd = d; ni = i; } });

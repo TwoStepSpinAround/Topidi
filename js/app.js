@@ -244,7 +244,7 @@ function enterRoom(code) {
     room = r;
     noteSeen();
     // Tegn ikke alt om, bare fordi nogen har meldt sig. Ellers kan et tryk på en knap gå tabt.
-    const key = JSON.stringify(r, (k, v) => k === "seen" ? undefined : v) + presentKey();
+    const key = JSON.stringify(r, (k, v) => k === "seen" || k === "isl" ? undefined : v) + presentKey();
     if (key !== last) { last = key; renderRoom(); }
   });
   startLive(code);
@@ -430,9 +430,31 @@ $("room-main").addEventListener("click", e => {
 
 // ---------- 3D-rum og stemmechat ----------
 let net = null, room3d = null, voiceErr = "", needTap = false;
-window.topidiDebug = { get net() { return net; } };   // til fejlfinding i konsollen
+window.topidiDebug = { get net() { return net; }, get peers() { return islandPeers(); } };   // til fejlfinding i konsollen
+// Nogle netværk tillader ikke direkte forbindelser. De spillere, vi ikke kan nå direkte, vises alligevel på øen,
+// og så sendes positionen langsomt gennem databasen (players.<uid>.isl). Kan alle nå hinanden, skrives der intet.
+const SLOW_MS = 2000, SLOW_WAIT = 6000;
+let slowSig = "", slowAt = 0, missingSince = 0;
+function islandPeers() {
+  const direct = net?.live() ? net.roster() : [], uids = new Set(direct.map(r => r.info?.uid));
+  const cl = v => Math.max(-15, Math.min(15, v));
+  return [...direct, ...Object.entries(activePlayers()).filter(([uid]) => uid !== user?.uid && !uids.has(uid)).map(([uid, p]) => {
+    const i = p.isl, ok = Number.isFinite(i?.x) && Number.isFinite(i?.z);
+    return { pid: "rum:" + uid, info: p, slow: true, at: ok ? { x: cl(i.x), z: cl(i.z), r: Number.isFinite(i.r) ? i.r : 0, d: !!i.d } : null };
+  })];
+}
+function sharePos(pos) {
+  const now = Date.now();
+  if (!roomCode || !room || room.status !== "lobby" || !islandPeers().some(r => r.slow)) { missingSince = 0; return; }
+  missingSince ||= now;
+  const sig = JSON.stringify(pos);
+  if (now - missingSince < SLOW_WAIT || now - slowAt < SLOW_MS || sig === slowSig) return;
+  slowSig = sig; slowAt = now;
+  api.setFields(roomCode, { ["players." + user.uid + ".isl"]: pos }).catch(console.error);
+}
 function startLive(code) {
   stopLive();
+  slowSig = ""; slowAt = 0; missingSince = 0;
   net = createNet(code, { uid: user.uid, name: profile.name, avatar: profile.avatar, color: profile.color });
   net.on("roster", renderVoice);
   net.on("voice", renderVoice);
@@ -440,7 +462,7 @@ function startLive(code) {
   net.on("levels", renderLevels);
   net.on("needtap", () => { needTap = true; renderVoice(); });
   room3d = createRoom3D({
-    net, games: GAMES,
+    net, games: GAMES, peers: islandPeers, onPos: sharePos,
     me: () => ({ name: profile.name, avatar: profile.avatar, color: profile.color }),
     isHost: () => isHost(),
     hostName: () => room?.players?.[room.hostUid]?.name || "hosten",

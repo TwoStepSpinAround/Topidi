@@ -14,6 +14,7 @@ Spil her: https://twostepspinaround.github.io/Topidi/
 - **3D-festø**: alle går rundt som figurer med deres emoji som hoved. Gå med WASD/piletaster (eller tryk på mobilen), dans med mellemrum. Hver portal er et spil. Hosten starter spillet ved at gå ind i portalen og trykke E.
 - **Stemmechat**: "Gå med i stemmechat" øverst i rummet. Slå lyd fra med knappen eller M. Grøn ring = taler.
   3D og stemmer går direkte mellem jer via PeerJS (gratis, ingen opsætning). Spillene og pointene kører via Firebase.
+  Kan to netværk ikke nå hinanden direkte, vises spilleren alligevel på øen via Firebase, men bevæger sig mere hakkende. Stemmechat kræver direkte forbindelse.
 - **Spillerlisten**: lukker nogen siden, forsvinder de fra listen efter højst cirka halvandet minut. Kommer de tilbage, dukker de op igen.
 - **Bror-bogen** (i lobbyen): jeres egne Minder-emner, tegneord, spørgsmål, "mest tilbøjelig til" og film. Blandes ind i spillene.
 
