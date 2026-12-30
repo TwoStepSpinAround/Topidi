@@ -2,15 +2,56 @@
 // De andre skal skrive hele filmens titel. Som tegn og gæt, bare med emojis.
 import { makeGame, ph, shuffle, esc, clip, addSc, chip, norm, isNum, pool } from "./faset.js";
 import { FILM } from "./indhold.js";
+import { EMOJI } from "./emoji-data.js";
 
-const PALETTE = "😀😂😍😱😭😡🥶🤢🤠👻💀🤖👽👶👦👧👨👩👴👵👮👸🤴🧙🧛🧟🦸🦹🧜💃🕺🏃🏊🚴⚽🏈🥊🏆🎤🎸🎹🥁🎬🎭🎨📚✏️💰💎🔫🗡️💣🔥💧❄️⚡🌊🌞🌙⭐🌍🏝️🏔️🏙️🏠🏰⛪🚀✈️🚗🚢🚂🦁🐯🐻🐶🐱🐭🐟🦈🐙🐠🦖🐉🦍🐒🐘🦄🐀🐝🍕🍔🍝🧀🍎🎂🍷🍺❤️💔💍👑🎩👓🧸🎁⏰🕰️🔙🔜🔪⛓️🧊🥋🏴‍☠️🇩🇰🇺🇸".match(/\p{RI}\p{RI}|\p{Extended_Pictographic}(️)?(‍\p{Extended_Pictographic}(️)?)*/gu);
+const TONES = ["", "\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"];   // hudfarver, den første er gul
 
 const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("da", { granularity: "grapheme" }) : null;
 // Returnerer emojierne (højst 3) eller null hvis der er andet end emojis.
 export function emojis(s) {
   const parts = (seg ? [...seg.segment(String(s || ""))].map(x => x.segment) : [...String(s || "")]).filter(x => x.trim());
   if (!parts.length || parts.length > 3) return null;
-  return parts.every(x => /\p{Extended_Pictographic}|\p{RI}/u.test(x)) ? parts : null;
+  return parts.every(x => /\p{Extended_Pictographic}|\p{RI}|\u20E3/u.test(x)) ? parts : null;
+}
+// Emoji-vælgeren: faner med kategorier, søgning, hudfarve og de senest brugte. onPick returnerer false, hvis der ikke er plads.
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* uden lager huskes valget bare ikke */ } };
+const RECENT = "topidi-emoji-seneste", TONE = "topidi-emoji-hudfarve";
+export function findEmoji(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), all = EMOJI.flatMap(g => g.list);
+  const hits = all.filter(x => words.every(w => x.find.includes(w)));
+  // Hele ord kommer først, så ord der starter med det søgte, og til sidst ord der bare indeholder det.
+  const rank = x => words.every(w => (x.find + " ").includes(" " + w + " ")) ? 0 : words.every(w => x.find.includes(" " + w)) ? 1 : 2;
+  return hits.map(x => [rank(x), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+}
+function bindPicker(el, onPick) {
+  const pal = el.querySelector(".ef-pal"), tabs = el.querySelector(".ef-tabs"), cat = el.querySelector(".ef-cat"),
+        search = el.querySelector(".ef-search"), toneBtn = el.querySelector(".ef-tone");
+  let recent = load(RECENT, []), tone = load(TONE, 0), tab = 0;
+  if (!Array.isArray(recent)) recent = [];
+  if (!TONES[tone]) tone = 0;
+  const btn = (e, name) => `<button type="button" data-e="${esc(e)}" title="${esc(name)}">${esc(e)}</button>`;
+  const draw = () => {
+    const q = search.value.trim();
+    const list = q ? findEmoji(q) : tab < 0 ? null : EMOJI[tab].list;
+    tabs.innerHTML = [[-1, "🕒", "Senest brugte"], ...EMOJI.map((g, i) => [i, g.icon, g.name])].map(([i, icon, name]) =>
+      `<button type="button" data-tab="${i}" class="${!q && i === tab ? "on" : ""}" title="${esc(name)}" aria-label="${esc(name)}">${icon}</button>`).join("");
+    cat.textContent = q ? `Søgning (${list.length})` : tab < 0 ? "Senest brugte" : EMOJI[tab].name;
+    toneBtn.textContent = "✋" + TONES[tone];
+    pal.innerHTML = (list ? list.map(x => btn(x.tone && tone ? x.tone.replaceAll("~", TONES[tone]) : x.e, x.text.split(",")[0])) : recent.map(e => btn(e, ""))).join("")
+      || `<p class="muted small">${q ? "Ingen emojis passer. Prøv et andet ord." : "Du har ikke brugt nogen endnu."}</p>`;
+    pal.scrollTop = 0;
+  };
+  tabs.onclick = ev => { const b = ev.target.closest("[data-tab]"); if (b) { tab = +b.dataset.tab; search.value = ""; draw(); } };
+  search.oninput = draw;
+  toneBtn.onclick = () => { tone = (tone + 1) % TONES.length; save(TONE, tone); draw(); };
+  pal.onclick = ev => {
+    const b = ev.target.closest("[data-e]");
+    if (!b || !onPick(b.dataset.e)) return;
+    recent = [b.dataset.e, ...recent.filter(e => e !== b.dataset.e)].slice(0, 32);
+    save(RECENT, recent);
+  };
+  draw();
 }
 const titles = t => String(t).split("|").map(x => x.trim()).filter(Boolean);
 const main = t => titles(t)[0] || "";
@@ -103,7 +144,12 @@ export default makeGame({
         <div class="fg-picks ef-films">${g.opts.map((t, i) => `<button class="fg-pick" data-film="${i}">${esc(main(t))}</button>`).join("")}</div>
         <p class="kick">2. Beskriv den med højst 3 emojis</p>
         <div class="ef-show" aria-live="polite"></div>
-        <div class="ef-pal">${PALETTE.map(e => `<button type="button" data-e="${e}">${e}</button>`).join("")}</div>
+        <div class="ef-picker">
+          <div class="ef-find"><input class="ef-search" type="search" placeholder="Søg efter emoji, fx haj" autocomplete="off" aria-label="Søg efter emoji"><button type="button" class="ef-tone" title="Skift hudfarve" aria-label="Skift hudfarve"></button></div>
+          <div class="ef-tabs"></div>
+          <p class="ef-cat"></p>
+          <div class="ef-pal"></div>
+        </div>
         <div class="row"><input class="ef-type" placeholder="…eller skriv/indsæt emojis her" maxlength="40" aria-label="Emojis"><button type="button" class="link ef-clear">Ryd</button></div>
         <p class="ef-msg muted small"></p>
         <button class="big ef-send" disabled>Send</button>`;
@@ -137,7 +183,7 @@ export default makeGame({
       el.querySelectorAll("[data-film]").forEach(b => b.onclick = () => {
         c.ui.film = +b.dataset.film; el.querySelectorAll("[data-film]").forEach(x => x.classList.toggle("on", x === b)); upd();
       });
-      el.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { if (c.ui.e.length < 3) c.ui.e.push(b.dataset.e); type.value = ""; upd(); });
+      bindPicker(el, e => { if (c.ui.e.length >= 3) return false; c.ui.e.push(e); type.value = ""; upd(); return true; });
       type.oninput = () => {
         const e = emojis(type.value);
         if (type.value.trim() && !e) { msg.textContent = "Kun emojis, og højst 3."; return; }

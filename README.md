@@ -30,6 +30,7 @@ Når spillet er slut, lægges spilpointene direkte til den samlede stilling. Spi
 - `js/games/hvem-skrev-det.js`: "Skrevet i sten"
 - `js/games/faset.js`: fælles motor til spil i runder og faser (bruges af de nye spil)
 - `js/games/indhold.js`: indbyggede emner, ord og spørgsmål
+- `js/games/emoji-data.js`: alle emojis med danske søgeord til Filmaften (fra emojibase-data, MIT-licens)
 - `js/games/ti-sekunder.js`, `skala.js`, `muldvarp.js`, `emoji-film.js`, `tegn.js`, `varm-stol.js`, `parlament.js`: de nye spil
 - `js/rum3d.js`: 3D-festøen (teksturer i `assets/tex`, se CREDITS.md) · `js/net.js`: direkte forbindelse og stemmechat
 - `js/config.js`: Firebase-indstillinger (tom = demo-tilstand)

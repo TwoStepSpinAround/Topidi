@@ -209,7 +209,16 @@ button.danger{background:#ff5d5d;color:#fff}
 /* Emoji-biffen */
 .ef-big{font-size:4.2rem;text-align:center;letter-spacing:.2em;margin:6px 0 12px}
 .ef-show{font-size:2.6rem;min-height:3.4rem;text-align:center;background:rgba(255,255,255,.1);border-radius:16px;margin-bottom:10px}
-.ef-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:190px;overflow:auto;padding:4px;margin-bottom:10px;background:rgba(0,0,0,.15);border-radius:12px}
+.ef-picker{background:rgba(0,0,0,.2);border-radius:14px;padding:10px;margin-bottom:10px}
+.ef-find{display:flex;gap:8px}
+.ef-find input{margin:0;min-width:0}
+.ef-tone{font-size:1.3rem;padding:4px 10px;background:rgba(255,255,255,.14)}
+.ef-tabs{display:flex;gap:2px;margin-top:8px}
+.ef-tabs button{flex:1 1 0;min-width:0;padding:6px 0;font-size:1.25rem;background:none;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+.ef-tabs button.on{background:rgba(255,255,255,.14);border-bottom-color:#ffe14d}
+.ef-cat{margin:8px 4px 4px;font-size:.85rem;font-weight:700;opacity:.8}
+.ef-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;height:230px;align-content:start;overflow:auto}
+.ef-pal p{grid-column:1/-1;text-align:center}
 .ef-pal button{font-size:1.5rem;padding:4px;background:transparent;border:0;border-radius:8px;cursor:pointer}
 .ef-pal button:hover{background:rgba(255,255,255,.18)}
 .ef-films .fg-pick{flex:1 1 180px;font-size:1.05rem;padding:14px}
