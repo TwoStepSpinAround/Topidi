@@ -170,7 +170,7 @@ function openLobby() {
                       .sort((a, b) => b.createdAt - a.createdAt);
     $("open-rooms").innerHTML = list.length ? list.map(r => {
       const host = r.players[r.hostUid];
-      const n = Object.values(r.players).filter(p => !p.left).length;
+      const n = Object.values(r.players).filter(p => !p.left && Date.now() - (p.seen || 0) < GONE_MS).length;
       return `<li>${avatarHTML(host, "sm")} <span>${esc(host?.name)}s rum · ${n} ${n === 1 ? "spiller" : "spillere"}${r.status === "playing" ? " · i gang" : ""}</span>
         <button data-join="${esc(r.code)}">${r.hostUid === user.uid ? "Åbn" : "Deltag"}</button></li>`;
     }).join("") : `<li class="muted">Ingen åbne rum lige nu.</li>`;
@@ -187,11 +187,12 @@ $("input-code").onkeydown = e => { if (e.key === "Enter") $("btn-join").click();
 // points er dine gemte point fra før dette rum. Rummets egne point lægges oven i, når listen vises.
 function me(roomTotal = 0) {
   const points = user.guest ? 0 : Math.max(0, (profile.points || 0) - roomTotal);
-  return { name: profile.name, avatar: profile.avatar, color: profile.color, guest: !!user.guest, left: false, points };
+  return { name: profile.name, avatar: profile.avatar, color: profile.color, guest: !!user.guest, left: false, points, seen: Date.now() };
 }
 
 $("btn-host").onclick = async () => {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  $("btn-host").disabled = true;   // et dobbeltklik må ikke lave to rum
   try {
     for (let i = 0; i < 10; i++) {
       const code = Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join("");
@@ -203,7 +204,13 @@ $("btn-host").onclick = async () => {
     }
     throw new Error("Prøv igen.");
   } catch (e) { console.error(e); $("lobby-error").textContent = "Kunne ikke lave rum: " + (e.code || e.message); }
+  finally { $("btn-host").disabled = false; }
 };
+// Åbnes en invitation i en fane, hvor siden allerede kører, genindlæses siden ikke. Så skifter vi rum her.
+window.addEventListener("hashchange", () => {
+  const code = new URLSearchParams(location.hash.slice(1)).get("rum")?.toUpperCase();
+  if (code && user && profile && code !== roomCode) joinRoom(code);
+});
 
 async function joinRoom(code) {
   try {
@@ -231,7 +238,15 @@ function enterRoom(code) {
   placeResetBox($("room-players"));
   show("room");
   unsubRoom?.();
-  unsubRoom = api.watchRoom(code, r => { room = r; renderRoom(); });
+  startPresence();
+  let last = "";
+  unsubRoom = api.watchRoom(code, r => {
+    room = r;
+    noteSeen();
+    // Tegn ikke alt om, bare fordi nogen har meldt sig. Ellers kan et tryk på en knap gå tabt.
+    const key = JSON.stringify(r, (k, v) => k === "seen" ? undefined : v) + presentKey();
+    if (key !== last) { last = key; renderRoom(); }
+  });
   startLive(code);
 }
 function stopGame() { try { active?.instance?.destroy?.(); } catch (e) { console.error(e); } active = null; }
@@ -239,14 +254,45 @@ function leaveRoomView() {
   stopGame();
   stopLive();
   const wasInRoom = !!roomCode;
+  stopPresence();
   unsubRoom?.(); unsubRoom = null; room = null; roomCode = null;
   // Ryd kun adressen hvis vi faktisk var i et rum, så en invitation overlever login.
   if (wasInRoom && location.hash) history.replaceState(null, "", location.pathname);
 }
 const isHost = () => room?.hostUid === user.uid;
 function activePlayers() {
-  return Object.fromEntries(Object.entries(room?.players || {}).filter(([, p]) => !p.left));
+  return Object.fromEntries(Object.entries(room?.players || {}).filter(([uid, p]) => !p.left && isPresent(uid)));
 }
+
+// ---------- Hvem er her stadig? ----------
+// Hver spiller skriver players.<uid>.seen jævnligt. Hører vi intet i GONE_MS, er siden lukket, og spilleren vises ikke.
+// Kommer spilleren tilbage, dukker de op igen af sig selv, og pointene i rummet er der stadig.
+// Browsere kan nøjes med at køre skjulte faner én gang i minuttet, så GONE_MS skal være over 60 sekunder.
+const BEAT_MS = 25000, GONE_MS = 90000;
+let alive = {}, beatTimer = null, checkTimer = null, shownKey = "";
+// Ure kan gå forskelligt, så efter første gang tæller kun, hvornår vi selv så værdien ændre sig.
+function noteSeen() {
+  for (const [uid, p] of Object.entries(room?.players || {})) {
+    const a = alive[uid], seen = p.seen || 0;
+    if (!a) alive[uid] = { seen, at: Math.min(seen, Date.now()) };
+    else if (a.seen !== seen) alive[uid] = { seen, at: Date.now() };
+  }
+}
+const isPresent = uid => uid === user?.uid || Date.now() - (alive[uid]?.at || 0) < GONE_MS;
+const presentKey = () => Object.keys(activePlayers()).sort().join();
+function beat() {
+  if (!roomCode || !user || !room || room.status === "closed") return;
+  api.setFields(roomCode, { ["players." + user.uid + ".seen"]: Date.now() }).catch(console.error);
+}
+function startPresence() {
+  stopPresence();
+  beatTimer = setInterval(beat, BEAT_MS);
+  checkTimer = setInterval(() => { if (room && presentKey() !== shownKey) renderRoom(); }, 5000);
+}
+function stopPresence() { clearInterval(beatTimer); clearInterval(checkTimer); alive = {}; shownKey = ""; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
+window.addEventListener("pageshow", e => { if (e.persisted) beat(); });
+
 // Gør felter relative til room.game ("x.y" -> "game.x.y").
 const inGame = fields => Object.fromEntries(Object.entries(fields).map(([k, v]) => ["game." + k, v]));
 
@@ -262,6 +308,7 @@ function renderRoom() {
     return;
   }
   const players = activePlayers();
+  shownKey = presentKey();
   if (!players[user.uid]) { openLobby(); $("lobby-error").textContent = "Du er ikke længere i rummet."; return; }
   $("room-players").innerHTML = Object.entries(players)
     .map(([uid, p]) => `<li>${avatarHTML(p)}<span>${esc(p.name)}${uid === user.uid ? " (dig)" : ""}</span>
