@@ -102,11 +102,64 @@ async function refreshProfile() {
 }
 
 // ---------- Lobby ----------
+// Knapperne ved siden af dine point, både i lobbyen og i rummet.
+function resetButtons(shown) {
+  if (user.guest) return "";
+  const saved = profile.pointsBackup || 0, off = resetBusy ? " disabled" : "";
+  return (shown > 0 ? `<button class="mini" data-reset="ask"${off}>Nulstil</button>` : "")
+    + (saved ? `<button class="mini" data-reset="undo" title="Få ${saved} point tilbage"${off}>↩ Få ${saved} tilbage</button>` : "");
+}
+function showPoints() {
+  if (!user || !profile) return;
+  const n = profile.points || 0;
+  $("lobby-points").innerHTML = user.guest ? "Gæst: dine point gemmes ikke." : `<span class="pts">⭐ ${n} point i alt ${resetButtons(n)}</span>`;
+}
+// Nulstilling sletter ikke pointene. De flyttes til pointsBackup, så de altid kan hentes tilbage,
+// også fra en anden enhed. Nulstiller man flere gange, lægges de sammen, så ingen point går tabt.
+let resetBusy = false;
+const resetPoints = p => p.points ? { points: 0, pointsBackup: (p.pointsBackup || 0) + p.points } : null;
+const restorePoints = p => p.pointsBackup ? { points: (p.points || 0) + p.pointsBackup, pointsBackup: 0 } : null;
+const redrawPoints = () => { showPoints(); if (room) renderRoom(); };
+function placeResetBox(after) { after.after($("reset-box")); $("reset-confirm").hidden = true; $("reset-msg").textContent = ""; }
+async function changePoints(fn, okText) {
+  if (!user || user.guest || resetBusy) return;
+  const uid = user.uid, code = roomCode, msg = $("reset-msg");
+  resetBusy = true;
+  $("reset-confirm").hidden = true;
+  msg.textContent = "Gemmer…";
+  redrawPoints();
+  let saved = false;
+  try {
+    const patch = await api.changePoints(uid, fn);
+    saved = true;
+    if (user?.uid !== uid) return;
+    if (patch) profile = { ...profile, ...patch }; else await refreshProfile();
+    // Rummet viser gemte point + rummets egne. Begge dele sættes, så tallet passer med det samme.
+    if (code) await api.setFields(code, { ["players." + uid + ".points"]: profile.points || 0, ["totals." + uid]: 0 });
+    msg.textContent = okText;
+  } catch (e) {
+    console.error(e);
+    msg.textContent = (saved ? okText + " Men tallet i rummet blev ikke opdateret." : "Det gik ikke igennem, og dine point er ikke ændret. Prøv igen.") + " (" + (e.code || e.message) + ")";
+  } finally {
+    resetBusy = false;
+    if (user) redrawPoints();
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-reset]");
+  if (!b) return;
+  if (b.dataset.reset === "undo") { changePoints(restorePoints, "Dine point er tilbage."); return; }
+  $("reset-text").textContent = "Vil du nulstille dine point? Du kan altid få dem tilbage igen.";
+  $("reset-msg").textContent = "";
+  $("reset-confirm").hidden = false;
+});
+$("btn-reset-no").onclick = () => { $("reset-confirm").hidden = true; };
+$("btn-reset-yes").onclick = () => changePoints(resetPoints, "Dine point er nulstillet.");
 function openLobby() {
   leaveRoomView();
   $("lobby-avatar").innerHTML = avatarHTML(profile);
   $("lobby-name").textContent = profile.name + (user.guest ? " (gæst)" : "");
-  const showPoints = () => $("lobby-points").textContent = user.guest ? "Gæst: dine point gemmes ikke." : `⭐ ${profile.points || 0} point i alt`;
+  placeResetBox(document.querySelector("#screen-lobby .me"));
   showPoints();
   refreshProfile().then(showPoints);
   $("lobby-error").textContent = "";
@@ -175,6 +228,7 @@ function enterRoom(code) {
   history.replaceState(null, "", "#rum=" + code);
   $("room-code").textContent = code;
   $("room-main").innerHTML = "";
+  placeResetBox($("room-players"));
   show("room");
   unsubRoom?.();
   unsubRoom = api.watchRoom(code, r => { room = r; renderRoom(); });
@@ -211,7 +265,7 @@ function renderRoom() {
   if (!players[user.uid]) { openLobby(); $("lobby-error").textContent = "Du er ikke længere i rummet."; return; }
   $("room-players").innerHTML = Object.entries(players)
     .map(([uid, p]) => `<li>${avatarHTML(p)}<span>${esc(p.name)}${uid === user.uid ? " (dig)" : ""}</span>
-      <b title="Point i alt">⭐ ${(p.points || 0) + (room.totals?.[uid] || 0)}</b>${uid === room.hostUid ? `<span class="host">👑 host</span>` : ""}</li>`).join("");
+      <span class="pts"><b title="Point i alt">⭐ ${(p.points || 0) + (room.totals?.[uid] || 0)}</b>${uid === user.uid ? resetButtons((p.points || 0) + (room.totals?.[uid] || 0)) : ""}</span>${uid === room.hostUid ? `<span class="host">👑 host</span>` : ""}</li>`).join("");
 
   const g = room.game;
   const playing = room.status === "playing" && g && g.phase !== "done";

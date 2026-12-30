@@ -58,7 +58,16 @@
 
   <!-- 3. Lobby -->
   <section id="screen-lobby" class="screen card" hidden>
-    <div class="me"><span id="lobby-avatar"></span><div>Hej <b id="lobby-name"></b>!<div id="lobby-points" class="small muted"></div></div></div>
+    <div class="me"><span id="lobby-avatar"></span><div>Hej <b id="lobby-name"></b>!<div id="lobby-points" class="small"></div></div></div>
+    <!-- Nulstil point. Boksen flyttes hen under pointene i det skærmbillede, man er på. -->
+    <div id="reset-box">
+      <div id="reset-confirm" class="leave-confirm" hidden>
+        <p id="reset-text"></p>
+        <button id="btn-reset-no" class="big">Nej, behold dem</button>
+        <button id="btn-reset-yes" class="danger">Ja, nulstil mine point</button>
+      </div>
+      <p id="reset-msg" class="small" role="status"></p>
+    </div>
     <button id="btn-host" class="big">🏠 Host et rum</button>
     <div class="join">
       <input id="input-code" maxlength="4" placeholder="KODE" autocomplete="off">

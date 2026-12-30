@@ -23,6 +23,8 @@ Inde i spillene giver en god runde omkring 100-200 point.
 Når spillet er slut, lægges spilpointene direkte til den samlede stilling. Spil med mange runder giver derfor flere point.
 "← Tilbage til lobbyen" stopper spillet for alle. Kun hosten har knappen, den kræver to tryk, og alle beholder de point, de har nået at få. "Forlad rummet helt" kræver en bekræftelse.
 
+"Nulstil" ved siden af dine point (i lobbyen og i rummet) sætter dine gemte point til 0. De gemmes som `pointsBackup` på din bruger, så du kan få dem tilbage med "↩ Få … tilbage".
+
 ## Filer
 - `index.html`, `css/style.css`: siden og udseendet
 - `js/app.js`: login, avatar, lobby, rum og point

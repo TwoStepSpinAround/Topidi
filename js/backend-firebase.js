@@ -34,6 +34,15 @@ export async function createFirebaseBackend(config) {
     },
     saveProfile: (uid, profile) => F.setDoc(userRef(uid), { ...profile, updatedAt: Date.now() }, { merge: true }),
     addPoints: (uid, n) => F.setDoc(userRef(uid), { points: F.increment(n) }, { merge: true }),
+    // Læser og ændrer point i ét hug, så intet går tabt, hvis noget fejler undervejs. fn(profil) returnerer felterne (eller null).
+    async changePoints(uid, fn) {
+      return F.runTransaction(db, async tx => {
+        const s = await tx.get(userRef(uid));
+        const patch = s.exists() ? fn(s.data()) : null;
+        if (patch) tx.update(userRef(uid), patch);
+        return patch;
+      });
+    },
 
     // Opretter rummet hvis koden er ledig. Returnerer false hvis den er taget.
     async createRoom(code, room) {

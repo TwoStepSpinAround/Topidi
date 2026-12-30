@@ -30,6 +30,11 @@ export function createDemoBackend() {
     async loadProfile(uid) { return read(PROFILES)[uid] || null; },
     async saveProfile(uid, p) { const all = read(PROFILES); all[uid] = { ...all[uid], ...p }; write(PROFILES, all); },
     async addPoints(uid, n) { const all = read(PROFILES); all[uid] = { ...all[uid], points: (all[uid]?.points || 0) + n }; write(PROFILES, all); },
+    async changePoints(uid, fn) {
+      const all = read(PROFILES), patch = all[uid] ? fn(all[uid]) : null;
+      if (patch) { all[uid] = { ...all[uid], ...patch }; write(PROFILES, all); }
+      return patch;
+    },
     async createRoom(code, room) {
       const all = read(ROOMS);
       if (all[code]) return false;
